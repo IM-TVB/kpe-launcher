@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.109 (2026-12-26)
+
+* **Fixed Launcher Showing Light Mode on Some PCs (`ThemeManager.java`, `LauncherSettings.java`, `MainController.java`):** The theme preference defaulted to **System**, so on any Windows PC with Light app theme (`AppsUseLightTheme = 1`) the launcher automatically applied `style-light.css`, while on Dark-mode PCs it looked dark — the same build appeared in two different themes. Dark is now the consistent default, with a one-time migration of legacy `System` defaults to `Dark` (you can still pick Light or System in Settings). Windows theme detection now parses only the exact `AppsUseLightTheme` DWORD line instead of matching any `0x1` substring in `reg.exe` output, and defaults to Dark whenever the value is missing, localized, blocked, or times out. An inline dark palette fallback also prevents JavaFX's default light stylesheet if a CSS resource is missing.
+
 ## KPE Launcher v2.2.108 (2026-12-26)
 
 * **Fixed Mods & Resource Pack Installer Icons Not Loading (`WebpSupport.java`, `MainController.java`):** Modrinth serves most mod and resource-pack icons as WebP (`_96.webp`) or animated GIF, which JavaFX 21 cannot display directly — the launcher previously skipped them, so most cards only showed a placeholder letter. A bundled Apache-2.0 WebP ImageIO reader (with native libwebp for Windows) now decodes WebP and GIF icons to PNG on a background thread, so mod, resource-pack and modpack cards show their real icons (verified against 60 live Modrinth icons, 41 WebP + 19 PNG/GIF).

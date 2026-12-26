@@ -15,7 +15,7 @@ public class LauncherSettings {
     private String lastSelectedModLoader = null; // "Vanilla" or "Fabric"
     private String lastSelectedFabricLoaderVersion = null;
     private String customWallpaperPath = null; // absolute path to a copy stored in %APPDATA%\.kpelauncher\wallpaper\
-    private String theme = "System"; // "Dark", "Light", or "System"
+    private String theme = "Dark"; // "Dark" (default), "Light", or "System"
     private String sidebarMode = "EXPANDED"; // "EXPANDED", "COMPACT", or "HIDDEN"
     private String headerColor = "#2563EB"; // custom hex color for the top window header
     private String headerStyle = "Gradient Accent"; // "Gradient Accent", "Glass Dark", "Solid Custom", "Cyber Neon"
@@ -119,7 +119,13 @@ public class LauncherSettings {
     public String getCustomWallpaperPath() { return customWallpaperPath; }
     public void setCustomWallpaperPath(String customWallpaperPath) { this.customWallpaperPath = customWallpaperPath; }
 
-    public String getTheme() { return theme; }
+    public String getTheme() {
+        if (theme == null || (!"Dark".equalsIgnoreCase(theme)
+                && !"Light".equalsIgnoreCase(theme) && !"System".equalsIgnoreCase(theme))) {
+            return "Dark";
+        }
+        return theme;
+    }
     public void setTheme(String theme) { this.theme = theme; }
 
     public String getSidebarMode() { return sidebarMode == null ? "EXPANDED" : sidebarMode; }

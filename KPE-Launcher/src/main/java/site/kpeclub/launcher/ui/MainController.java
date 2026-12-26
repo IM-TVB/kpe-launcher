@@ -5033,7 +5033,7 @@ public class MainController {
         LauncherSettings settings = LauncherConfig.loadSettings();
         String current = settings.getTheme();
         themeComboBox.getSelectionModel().select(
-                themeComboBox.getItems().contains(current) ? current : "System");
+                themeComboBox.getItems().contains(current) ? current : "Dark");
 
         themeComboBox.getSelectionModel().selectedItemProperty().addListener((obs, old, val) -> {
             if (val == null) return;
