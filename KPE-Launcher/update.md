@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.110 (2026-12-26)
+
+* **Fixed Modpack / Mod / Resource Pack Card Buttons Showing `"..."` (`MainController.java`):** On cards with long titles, author lines, or descriptions (e.g. Cobbleverse), the blue **Install** button collapsed to a tiny width and rendered only `...`. The text `VBox` had `HBox.setHgrow(ALWAYS)` but no `setMinWidth(0)`, so JavaFX used the unwrapped label's full text width as the VBox's minimum width and squeezed the button to its minimum (ellipsis-only) width. The Modpacks button box also lacked the `110px` minimum that Mods and Resource Packs already had. All three Modrinth card builders now set `minWidth = 0` on their text/labels, ellipsize the metadata line, and pin the action buttons to their preferred width so **Install / Installed ✓ / Play / Remove** always show in full.
+
 ## KPE Launcher v2.2.109 (2026-12-26)
 
 * **Fixed Launcher Showing Light Mode on Some PCs (`ThemeManager.java`, `LauncherSettings.java`, `MainController.java`):** The theme preference defaulted to **System**, so on any Windows PC with Light app theme (`AppsUseLightTheme = 1`) the launcher automatically applied `style-light.css`, while on Dark-mode PCs it looked dark — the same build appeared in two different themes. Dark is now the consistent default, with a one-time migration of legacy `System` defaults to `Dark` (you can still pick Light or System in Settings). Windows theme detection now parses only the exact `AppsUseLightTheme` DWORD line instead of matching any `0x1` substring in `reg.exe` output, and defaults to Dark whenever the value is missing, localized, blocked, or times out. An inline dark palette fallback also prevents JavaFX's default light stylesheet if a CSS resource is missing.

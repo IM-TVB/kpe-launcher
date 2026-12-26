@@ -2556,18 +2556,27 @@ public class MainController {
 
         Label name = new Label(result.getTitle());
         name.getStyleClass().add("install-name");
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
         Label meta = new Label("by " + result.getAuthor() + "   ·   " + compactCount(result.getDownloads()) + " downloads   ·   " + (loaderFilter == null ? "Modrinth" : loaderFilter.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + loaderFilter.substring(1)));
         meta.getStyleClass().add("install-subtitle");
+        meta.setMinWidth(0);
+        meta.setMaxWidth(Double.MAX_VALUE);
+        meta.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
         Label desc = new Label(result.getDescription());
         desc.getStyleClass().add("mod-desc");
         desc.setWrapText(true);
         desc.setMaxHeight(34);
+        desc.setMinWidth(0);
         javafx.scene.layout.VBox text = new javafx.scene.layout.VBox(3, name, meta, desc);
+        text.setMinWidth(0);
         javafx.scene.layout.HBox.setHgrow(text, javafx.scene.layout.Priority.ALWAYS);
 
         Button action = new Button();
+        action.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Button playBtn = new Button("Play");
         playBtn.getStyleClass().add("btn-play-small");
+        playBtn.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
         final site.kpeclub.launcher.model.ModpackInfo[] matchedRef = { null };
         Runnable refreshState = () -> {
@@ -2588,6 +2597,7 @@ public class MainController {
         action.setOnAction(e -> handleInstallOnlineModpack(result, mcFilter, loaderFilter, action, refreshState));
 
         javafx.scene.layout.HBox buttons = new javafx.scene.layout.HBox(8, playBtn, action);
+        buttons.setMinWidth(110);
         buttons.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
 
         javafx.scene.layout.HBox card = new javafx.scene.layout.HBox(14, icon, text, buttons);
@@ -3177,18 +3187,27 @@ public class MainController {
 
         Label name = new Label(result.getTitle());
         name.getStyleClass().add("install-name");
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
         Label meta = new Label("by " + result.getAuthor() + "   ·   " + compactCount(result.getDownloads()) + " downloads");
         meta.getStyleClass().add("install-subtitle");
+        meta.setMinWidth(0);
+        meta.setMaxWidth(Double.MAX_VALUE);
+        meta.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
         Label desc = new Label(result.getDescription());
         desc.getStyleClass().add("mod-desc");
         desc.setWrapText(true);
         desc.setMaxHeight(34);
+        desc.setMinWidth(0);
         javafx.scene.layout.VBox text = new javafx.scene.layout.VBox(3, name, meta, desc);
+        text.setMinWidth(0);
         javafx.scene.layout.HBox.setHgrow(text, javafx.scene.layout.Priority.ALWAYS);
 
         Button action = new Button();
+        action.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Button remove = new Button("Remove");
         remove.getStyleClass().add("btn-outline-small");
+        remove.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Runnable showState = () -> {
             boolean installed = site.kpeclub.launcher.download.ResourcePackInstaller.isInstalledFor(result.getProjectId(), mcVersion)
                     || site.kpeclub.launcher.download.ResourcePackInstaller.isInstalledFor(result.getSlug(), mcVersion);
@@ -3437,18 +3456,27 @@ public class MainController {
 
         Label name = new Label(result.getTitle());
         name.getStyleClass().add("install-name");
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
         Label meta = new Label("by " + result.getAuthor() + "   ·   " + compactCount(result.getDownloads()) + " downloads");
         meta.getStyleClass().add("install-subtitle");
+        meta.setMinWidth(0);
+        meta.setMaxWidth(Double.MAX_VALUE);
+        meta.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
         Label desc = new Label(result.getDescription());
         desc.getStyleClass().add("mod-desc");
         desc.setWrapText(true);
         desc.setMaxHeight(34);
+        desc.setMinWidth(0);
         javafx.scene.layout.VBox text = new javafx.scene.layout.VBox(3, name, meta, desc);
+        text.setMinWidth(0);
         javafx.scene.layout.HBox.setHgrow(text, javafx.scene.layout.Priority.ALWAYS);
 
         Button action = new Button();
+        action.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Button remove = new Button("Remove");
         remove.getStyleClass().add("btn-outline-small");
+        remove.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Runnable showState = () -> {
             final String loaderNow = resolveModrinthLoaderForBrowse();
             boolean installed = inBrowseModsFolder(() ->
