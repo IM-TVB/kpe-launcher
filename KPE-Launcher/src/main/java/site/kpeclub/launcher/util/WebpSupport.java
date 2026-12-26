@@ -68,10 +68,16 @@ public final class WebpSupport {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             if (!ImageIO.write(decoded, "png", out)) return null;
             return out.toByteArray();
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            if (!decodeWarned) {
+                decodeWarned = true;
+                System.err.println("[WebP] Icon decode failed: " + e);
+            }
             return null;
         }
     }
+
+    private static volatile boolean decodeWarned;
 
     private static synchronized boolean ensureInitialized() {
         if (initialized) return loader != null;

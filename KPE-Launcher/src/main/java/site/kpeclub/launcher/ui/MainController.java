@@ -3363,6 +3363,8 @@ public class MainController {
      * Decodes a Modrinth icon into a JavaFX Image. Most Modrinth icons are WebP, which JavaFX 21
      * cannot decode natively; the bundled ImageIO WebP reader converts them to PNG first.
      */
+    private static volatile boolean modrinthIconDecodeWarned;
+
     private static javafx.scene.image.Image decodeModrinthIcon(byte[] bytes) {
         if (bytes == null || bytes.length == 0) return null;
         try {
@@ -3374,7 +3376,11 @@ public class MainController {
             javafx.scene.image.Image img = new javafx.scene.image.Image(
                     new java.io.ByteArrayInputStream(imageBytes), 52, 52, true, true);
             return (img.isError() || img.getWidth() <= 0) ? null : img;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            if (!modrinthIconDecodeWarned) {
+                modrinthIconDecodeWarned = true;
+                System.err.println("[Icons] Could not decode mod icon: " + e);
+            }
             return null;
         }
     }

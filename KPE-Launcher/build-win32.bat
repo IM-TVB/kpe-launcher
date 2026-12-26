@@ -1,5 +1,5 @@
 @echo off
-REM KPE Launcher 2.2.110 — 32-bit build (runs on 32-bit AND 64-bit Windows, older PCs).
+REM KPE Launcher 2.2.111 — 32-bit build (runs on 32-bit AND 64-bit Windows, older PCs).
 REM Automatically detects a 32-bit JDK 17 (e.g. Temurin 17 "x86"), Maven (or downloads portable Maven), and Inno Setup 6 or 7.
 setlocal
 set "NoDefaultCurrentDirectoryInExePath=1"
@@ -129,8 +129,8 @@ goto :fail
 :run_iscc
 echo [4/4] Compiling and signing 32-bit installer with Inno Setup: "%ISCC%"
 "%ISCC%" /DLegacy32 KPEClubLauncher.iss || goto :fail
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\sign-installer.ps1" -InstallerExe "%~dp0Output\KPE-Launcher-Setup-2.2.110-x86.exe" || goto :fail
-echo Done! Signed installer created at Output\KPE-Launcher-Setup-2.2.110-x86.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\sign-installer.ps1" -InstallerExe "%~dp0Output\KPE-Launcher-Setup-2.2.111-x86.exe" || goto :fail
+echo Done! Signed installer created at Output\KPE-Launcher-Setup-2.2.111-x86.exe
 exit /b 0
 :fail
 echo BUILD FAILED

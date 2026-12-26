@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.111 (2026-12-26)
+
+* **Fixed Mod / Resource Pack / Modpack Icons Still Showing Only Letter Placeholders (`optimize-runtime.ps1`, `WebpSupport.java`, `MainController.java`):** The bundled runtime image was pruned after `jlink` by deleting `awt.dll` (and the other AWT natives), but `javax.imageio.ImageIO` — which `WebpSupport` uses to decode Modrinth's WebP icons — loads `awt.dll` while `ImageIO` initialises. In the packaged launcher that threw `UnsatisfiedLinkError: no awt in system library path`, which was swallowed, so every icon decode returned `null` and all cards kept their placeholder letter. `awt.dll` is no longer pruned (only ~1.5 MB), so the WebP/PNG/GIF icon pipeline from v2.2.108 now actually runs in the installed launcher. Decode failures now also print a one-time `[Icons]` / `[WebP]` diagnostic to stderr instead of failing silently.
+
 ## KPE Launcher v2.2.110 (2026-12-26)
 
 * **Fixed Modpack / Mod / Resource Pack Card Buttons Showing `"..."` (`MainController.java`):** On cards with long titles, author lines, or descriptions (e.g. Cobbleverse), the blue **Install** button collapsed to a tiny width and rendered only `...`. The text `VBox` had `HBox.setHgrow(ALWAYS)` but no `setMinWidth(0)`, so JavaFX used the unwrapped label's full text width as the VBox's minimum width and squeezed the button to its minimum (ellipsis-only) width. The Modpacks button box also lacked the `110px` minimum that Mods and Resource Packs already had. All three Modrinth card builders now set `minWidth = 0` on their text/labels, ellipsize the metadata line, and pin the action buttons to their preferred width so **Install / Installed ✓ / Play / Remove** always show in full.

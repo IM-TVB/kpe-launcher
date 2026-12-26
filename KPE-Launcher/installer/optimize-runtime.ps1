@@ -86,11 +86,15 @@ if ($PostJlink) {
         Remove-Item -LiteralPath $LegalDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    # Prune unused JDK executables and AWT/Swing/2D/JMX/debug DLLs
+    # Prune unused JDK executables and AWT/Swing/2D/JMX/debug DLLs.
+    # NOTE: awt.dll is intentionally KEPT - javax.imageio.ImageIO (used to decode
+    # Modrinth WebP icons via WebpSupport) loads it through Toolkit.<clinit>;
+    # removing it throws UnsatisfiedLinkError "no awt in system library path" and
+    # every icon silently falls back to its letter placeholder.
     $UnusedBinFiles = @(
         "java.exe", "keytool.exe", "kinit.exe", "klist.exe", "ktab.exe",
         "jabswitch.exe", "jaccessinspector.exe", "jaccesswalker.exe", "rmiregistry.exe", "jrunscript.exe",
-        "awt.dll", "fontmanager.dll", "freetype.dll", "javajpeg.dll", "lcms.dll", "mlib_image.dll",
+        "fontmanager.dll", "freetype.dll", "javajpeg.dll", "lcms.dll", "mlib_image.dll",
         "prefs.dll", "management.dll", "management_ext.dll", "management_agent.dll", "instrument.dll",
         "j2pkcs11.dll", "j2pcsc.dll", "jaas.dll", "sspi_bridge.dll", "w2k_lsa_auth.dll",
         "jsound.dll", "splashscreen.dll", "jawt.dll", "rmi.dll", "dt_shmem.dll", "dt_socket.dll",
