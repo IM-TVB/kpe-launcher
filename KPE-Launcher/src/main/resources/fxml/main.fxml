@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.text.*?>
+
+<BorderPane fx:id="rootBorderPane" xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="site.kpeclub.launcher.ui.MainController"
+            styleClass="root-pane">
+
+    <!-- Top: Custom Frameless Window Titlebar / Header with Min, Max, Close & Quick Color Picker -->
+    <top>
+        <HBox fx:id="customHeaderBar" styleClass="custom-header-bar" alignment="CENTER_LEFT" spacing="10"
+              prefHeight="38" minHeight="38" maxHeight="38">
+            <padding><Insets top="0" right="6" bottom="0" left="10"/></padding>
+
+            <Button fx:id="headerSidebarToggleButton" text="☰" styleClass="header-icon-btn"
+                    minWidth="28" prefWidth="28" maxWidth="28" minHeight="26" prefHeight="26" maxHeight="26"/>
+
+            <HBox alignment="CENTER_LEFT" spacing="8" mouseTransparent="true">
+                <StackPane fx:id="headerLogoDot" styleClass="header-logo-badge" minWidth="18" prefWidth="18" maxWidth="18" minHeight="18" prefHeight="18" maxHeight="18">
+                    <Label text="K" styleClass="header-logo-letter"/>
+                </StackPane>
+                <Label text="KPE LAUNCHER" styleClass="header-title-text"/>
+                <Label fx:id="headerVersionBadge" text="v2.2.108" styleClass="header-version-pill"/>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" maxHeight="Infinity"/>
+
+            <Button fx:id="headerQuickStyleButton" text="Style" mnemonicParsing="false" styleClass="header-style-pill"
+                    minHeight="24" prefHeight="24" maxHeight="24"/>
+
+            <HBox fx:id="windowControlsBox" alignment="CENTER_RIGHT" spacing="4">
+                <Button fx:id="windowMinButton" text="—" styleClass="window-ctrl-btn window-ctrl-min"
+                        minWidth="36" prefWidth="36" maxWidth="36" minHeight="28" prefHeight="28" maxHeight="28"/>
+                <Button fx:id="windowMaxButton" text="□" styleClass="window-ctrl-btn window-ctrl-max"
+                        minWidth="36" prefWidth="36" maxWidth="36" minHeight="28" prefHeight="28" maxHeight="28"/>
+                <Button fx:id="windowCloseButton" text="✕" styleClass="window-ctrl-btn window-ctrl-close"
+                        minWidth="38" prefWidth="38" maxWidth="38" minHeight="28" prefHeight="28" maxHeight="28"/>
+            </HBox>
+        </HBox>
+    </top>
+
+    <!-- Left: collapsible/toggleable sidebar with account block + nav -->
+    <left>
+        <VBox fx:id="sidebarPane" styleClass="sidebar" prefWidth="240" minWidth="240" maxWidth="240" spacing="4">
+
+            <!-- Brand Header (sidebar toggle handled by the single top-left header button) -->
+            <HBox fx:id="sidebarBrandRow" alignment="CENTER_LEFT" spacing="6">
+                <padding><Insets top="16" right="12" bottom="6" left="16"/></padding>
+                <VBox fx:id="sidebarBrandTextBox" spacing="0" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label text="KPE LAUNCHER" styleClass="brand-title" textOverrun="CLIP"/>
+                    <Label text="MINECRAFT LAUNCHER" styleClass="brand-sub" textOverrun="CLIP"/>
+                </VBox>
+            </HBox>
+
+            <!-- Interactive Top-Left Profile / Account Switcher Button -->
+            <VBox fx:id="accountBlock" styleClass="account-block" spacing="2">
+                <VBox.margin><Insets top="6" right="12" bottom="8" left="12"/></VBox.margin>
+                <HBox fx:id="accountBlockRow" spacing="10" alignment="CENTER_LEFT">
+                    <StackPane fx:id="avatarContainer" styleClass="avatar-circle">
+                        <Label text="?" styleClass="avatar-letter"/>
+                    </StackPane>
+                    <VBox fx:id="accountTextBox" spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
+                        <Label fx:id="accountLabel" text="Select Account" mnemonicParsing="false" styleClass="account-name" textOverrun="ELLIPSIS"/>
+                        <Label fx:id="accountStatusLabel" text="Click to switch" styleClass="account-status" textOverrun="ELLIPSIS"/>
+                    </VBox>
+                    <Label fx:id="accountChevronLabel" text="▾" styleClass="account-chevron"/>
+                </HBox>
+            </VBox>
+
+            <Separator styleClass="sidebar-separator"/>
+
+            <!-- Nav -->
+            <VBox styleClass="nav-list" spacing="2">
+                <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                <ToggleButton fx:id="navHomeButton" text="Home" styleClass="nav-item" visible="false" managed="false"/>
+                <ToggleButton fx:id="navPlayButton" text="Play" styleClass="nav-item" selected="true"/>
+                <ToggleButton fx:id="navInstallationsButton" text="My Games" styleClass="nav-item"/>
+                <ToggleButton fx:id="navModpacksButton" text="Modpacks" styleClass="nav-item"/>
+                <ToggleButton fx:id="navBrowseModsButton" text="Mods" styleClass="nav-item"/>
+                <ToggleButton fx:id="navResourcePacksButton" text="Resource Packs" styleClass="nav-item"/>
+                <ToggleButton fx:id="navCapesButton" text="Capes" styleClass="nav-item"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Separator styleClass="sidebar-separator"/>
+
+            <VBox styleClass="nav-list" spacing="2">
+                <padding><Insets top="10" right="10" bottom="14" left="10"/></padding>
+                <ToggleButton fx:id="navWhatsNewButton" text="What's new" styleClass="nav-item" visible="false" managed="false"/>
+                <ToggleButton fx:id="navSettingsButton" text="Settings" styleClass="nav-item"/>
+                <Label fx:id="sidebarVersionLabel" text="v2.2.108" styleClass="version-label"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- Center: hero banner + play controls, or settings panel -->
+    <center>
+        <StackPane minWidth="0" minHeight="0">
+
+            <!-- ============ PLAY VIEW ============ -->
+            <BorderPane fx:id="playView" minWidth="0" minHeight="0">
+
+                <center>
+                    <StackPane fx:id="heroBannerPane" styleClass="hero-banner"
+                               minWidth="0" minHeight="0" prefWidth="200" prefHeight="200"
+                               maxWidth="Infinity" maxHeight="Infinity">
+                        <StackPane fx:id="heroBannerOverlay" styleClass="hero-banner-overlay"/>
+                        <VBox alignment="CENTER" spacing="4" mouseTransparent="true">
+                            <Label text="KPE LAUNCHER" styleClass="hero-logo-text"/>
+                            <Label text="Select your Minecraft version, choose your Mod Loader, and press PLAY." styleClass="hero-tagline"/>
+                        </VBox>
+                    </StackPane>
+                </center>
+
+                <bottom>
+                    <VBox styleClass="play-bar" minWidth="0">
+                        <padding><Insets top="12" right="18" bottom="14" left="18"/></padding>
+                        <VBox fx:id="playCard" styleClass="play-card" spacing="10" minWidth="0">
+
+                            <!-- Main Pojav/Mojo Bottom Controls Dock -->
+                            <HBox fx:id="playControlsRow" spacing="10" alignment="BOTTOM_LEFT" minWidth="0">
+                                <VBox spacing="5" HBox.hgrow="ALWAYS" prefWidth="185" minWidth="125">
+                                    <Label text="MINECRAFT VERSION" styleClass="step-label"/>
+                                    <HBox spacing="6" alignment="CENTER_LEFT" minWidth="0">
+                                        <ComboBox fx:id="versionComboBox" promptText="Version"
+                                                  styleClass="version-dropdown" minWidth="0" maxWidth="Infinity"
+                                                  HBox.hgrow="ALWAYS" prefHeight="42" minHeight="42" maxHeight="42"/>
+                                        <Button fx:id="refreshHomeButton" text="↻" styleClass="btn-icon"
+                                                minWidth="38" prefWidth="38" maxWidth="38"
+                                                prefHeight="42" minHeight="42" maxHeight="42"/>
+                                    </HBox>
+                                </VBox>
+
+                                <VBox spacing="5" HBox.hgrow="SOMETIMES" prefWidth="162" minWidth="142" maxWidth="210">
+                                    <Label text="MOD LOADER" styleClass="step-label"/>
+                                    <ComboBox fx:id="modLoaderComboBox" styleClass="version-dropdown"
+                                              minWidth="0" maxWidth="Infinity"
+                                              prefHeight="42" minHeight="42" maxHeight="42"/>
+                                </VBox>
+
+                                <VBox fx:id="fabricLoaderBox" spacing="5" HBox.hgrow="SOMETIMES" prefWidth="156" minWidth="128" maxWidth="205"
+                                      visible="false" managed="false">
+                                    <Label fx:id="loaderVersionHeaderLabel" text="LOADER VERSION" styleClass="step-label" textOverrun="ELLIPSIS"/>
+                                    <ComboBox fx:id="fabricLoaderVersionComboBox" styleClass="version-dropdown"
+                                              minWidth="0" maxWidth="Infinity"
+                                              prefHeight="42" minHeight="42" maxHeight="42"/>
+                                </VBox>
+
+                                <VBox spacing="5" HBox.hgrow="NEVER" prefWidth="184" minWidth="164" maxWidth="205">
+                                    <Label fx:id="launchAccountHintLabel" text="READY TO LAUNCH" mnemonicParsing="false"
+                                           styleClass="step-label" textOverrun="ELLIPSIS"/>
+                                    <Button fx:id="playButton" text="▶  PLAY" mnemonicParsing="false" styleClass="btn-play"
+                                            maxWidth="Infinity" prefHeight="42" minHeight="42" maxHeight="42"/>
+                                </VBox>
+                            </HBox>
+
+                            <!-- Launcher Status Strip -->
+                            <HBox fx:id="playStatusRow" spacing="10" alignment="CENTER_LEFT" minWidth="0">
+                                <Label fx:id="installStateBadge" text="● INSTALLED" styleClass="pojav-install-pill-ready"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="statusLabel" styleClass="status-label" minWidth="0" textOverrun="ELLIPSIS"
+                                       text="Click Profile (top-left) to switch between Premium &amp; Cracked."/>
+                            </HBox>
+
+                        </VBox>
+                    </VBox>
+                </bottom>
+            </BorderPane>
+
+            <!-- ============ SETTINGS VIEW (launcher settings) ============ -->
+            <ScrollPane fx:id="settingsView" visible="false" managed="false" fitToWidth="true" styleClass="installations-scroll">
+                <VBox styleClass="settings-view" spacing="14" minWidth="0">
+                    <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+
+                    <Label text="Settings" styleClass="section-heading"/>
+
+                    <!-- Game -->
+                    <VBox styleClass="card" spacing="12" minWidth="0">
+                        <Label text="Game" styleClass="subsection-heading"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Window size" styleClass="field-label" minWidth="110"/>
+                            <TextField fx:id="widthField" prefWidth="86" minWidth="86" maxWidth="86" prefHeight="34" minHeight="34" maxHeight="34" text="1280" styleClass="res-field"/>
+                            <Label text="x" styleClass="field-label"/>
+                            <TextField fx:id="heightField" prefWidth="86" minWidth="86" maxWidth="86" prefHeight="34" minHeight="34" maxHeight="34" text="720" styleClass="res-field"/>
+                        </HBox>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Memory (RAM)" styleClass="field-label" minWidth="110"/>
+                            <Slider fx:id="ramSlider" min="512" max="8192" blockIncrement="256" prefWidth="260" minWidth="140"/>
+                            <Label fx:id="ramValueLabel" text="Auto" minWidth="64" styleClass="field-label"/>
+                            <Button fx:id="ramAutoButton" text="Auto" minWidth="56" styleClass="btn-outline-small"/>
+                        </HBox>
+                        <Label fx:id="ramHintLabel" styleClass="card-hint" wrapText="true"/>
+                        <CheckBox fx:id="keepOpenCheckBox" text="Keep the launcher open while the game is running" styleClass="settings-checkbox"/>
+                    </VBox>
+
+                    <!-- Performance -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label fx:id="performanceHeadingLabel" text="Performance &amp; Old PC Bypass" styleClass="subsection-heading"/>
+                        <CheckBox fx:id="fpsBoostCheckBox" text="Boost FPS (smoother Java settings + high priority)" styleClass="settings-checkbox"/>
+                        <CheckBox fx:id="driverBypassCheckBox" text="Bypass unsupported GPU driver (Old PC / Intel Q45 / GMA / HD Graphics)" styleClass="settings-checkbox"/>
+                        <HBox spacing="8">
+                            <Button fx:id="installFpsModsButton" text="Install FPS mods (Fabric)" styleClass="btn-outline"/>
+                            <Button fx:id="lowGraphicsButton" text="Low graphics settings" styleClass="btn-outline"/>
+                            <Button fx:id="importMesaButton" text="Download / Load Mesa3D" styleClass="btn-outline"/>
+                        </HBox>
+                        <Label fx:id="fpsHintLabel" text="Tip: Driver bypass automatically downloads and attaches the Mesa3D OpenGL software driver when PLAY is clicked so Minecraft 1.16.5 and 1.17+ run on old Intel Q45 / GMA / HD GPUs." styleClass="card-hint" wrapText="true"/>
+                    </VBox>
+
+                    <!-- Versions -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label text="Versions" styleClass="subsection-heading"/>
+                        <CheckBox fx:id="showSnapshotsCheckBox" text="Show snapshots" styleClass="settings-checkbox"/>
+                        <CheckBox fx:id="showOldVersionsCheckBox" text="Show old versions (Beta / Alpha)" styleClass="settings-checkbox"/>
+                    </VBox>
+
+                    <!-- Java -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label text="Java (advanced)" styleClass="subsection-heading"/>
+                        <Label fx:id="systemInfoLabel" styleClass="card-hint" wrapText="true"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                            <TextField fx:id="javaPathField" promptText="Automatic (Mojang's Java for your PC)"
+                                       styleClass="res-field" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                       prefHeight="34" minHeight="34" maxHeight="34"/>
+                            <Button fx:id="browseJavaButton" text="Browse..." minWidth="76" styleClass="btn-outline-small"/>
+                            <Button fx:id="clearJavaButton" text="Auto" minWidth="56" styleClass="btn-outline-small"/>
+                        </HBox>
+                        <TextField fx:id="extraJvmField" promptText="Extra JVM arguments (optional)"
+                                   styleClass="res-field" minWidth="0" maxWidth="Infinity"
+                                   prefHeight="34" minHeight="34" maxHeight="34"/>
+                        <Label text="Leave Java empty unless a version needs a special Java. A 32-bit Java is used if you pick one." styleClass="card-hint" wrapText="true"/>
+                    </VBox>
+
+                    <!-- Appearance -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label text="Appearance" styleClass="subsection-heading"/>
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="Theme" styleClass="field-label" minWidth="110"/>
+                            <ComboBox fx:id="themeComboBox" prefWidth="150" minWidth="150" prefHeight="34" minHeight="34" maxHeight="34" styleClass="version-dropdown"/>
+                            <Label text="Header Style" styleClass="field-label"/>
+                            <ComboBox fx:id="headerStyleComboBox" prefWidth="165" minWidth="150" prefHeight="34" minHeight="34" maxHeight="34" styleClass="version-dropdown"/>
+                        </HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="Header Color" styleClass="field-label" minWidth="110"/>
+                            <ColorPicker fx:id="headerColorPicker" prefWidth="150" minWidth="150" prefHeight="34" minHeight="34" maxHeight="34" styleClass="version-dropdown"/>
+                            <Label text="Window Buttons" styleClass="field-label"/>
+                            <ComboBox fx:id="windowButtonStyleComboBox" prefWidth="165" minWidth="150" prefHeight="34" minHeight="34" maxHeight="34" styleClass="version-dropdown"/>
+                        </HBox>
+                        <HBox fx:id="headerSwatchesRow" spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Quick Presets" styleClass="field-label" minWidth="110"/>
+                        </HBox>
+                        <HBox spacing="14" alignment="CENTER_LEFT">
+                            <StackPane fx:id="wallpaperPreviewPane" styleClass="hero-banner"
+                                       prefWidth="192" minWidth="192" maxWidth="192"
+                                       prefHeight="108" minHeight="108" maxHeight="108">
+                                <StackPane fx:id="wallpaperPreviewOverlay" styleClass="hero-banner-overlay"/>
+                                <Label text="KPE LAUNCHER" style="-fx-text-fill: white; -fx-font-weight: 900; -fx-font-size: 13px;" mouseTransparent="true"/>
+                            </StackPane>
+                            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                                <Label fx:id="wallpaperStatusLabel" text="Using default background." styleClass="hero-subtitle" wrapText="true"/>
+                                <HBox spacing="8">
+                                    <Button fx:id="changeWallpaperButton" text="Change Wallpaper" styleClass="btn-outline"/>
+                                    <Button fx:id="resetWallpaperButton" text="Reset to Default" styleClass="btn-outline-small"/>
+                                </HBox>
+                                <HBox spacing="10" alignment="CENTER_LEFT">
+                                    <Label text="Brightness" styleClass="field-label" minWidth="75"/>
+                                    <Slider fx:id="bannerBrightnessSlider" min="0" max="1" prefWidth="200"/>
+                                    <Label fx:id="bannerBrightnessValueLabel" text="65%" styleClass="field-label" minWidth="38"/>
+                                </HBox>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Launcher Updates -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label text="Launcher Updates (v2.2.108)" styleClass="subsection-heading"/>
+                        <Label fx:id="updateStatusLabel" text="KPE Launcher v2.2.108 is installed. Running a newer Setup .exe or updating here keeps all settings, mods, and worlds." styleClass="card-hint" wrapText="true"/>
+                        <HBox spacing="8">
+                            <Button fx:id="checkUpdateButton" text="Check for Updates" styleClass="btn-outline"/>
+                            <Button fx:id="applyLocalUpdateButton" text="Update from Setup .exe..." styleClass="btn-outline-small"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Uninstall -->
+                    <VBox styleClass="card" spacing="10" minWidth="0">
+                        <Label text="On Uninstall" styleClass="subsection-heading"/>
+                        <Label text="Choose whether uninstalling also removes your saved settings (wallpaper, preferences)." styleClass="card-hint" wrapText="true"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <ComboBox fx:id="uninstallDataComboBox" prefWidth="230" minWidth="230" prefHeight="34" minHeight="34" maxHeight="34" styleClass="version-dropdown"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+
+            <!-- ============ INSTALLATIONS VIEW ============ -->
+            <VBox fx:id="installationsView" visible="false" managed="false" styleClass="settings-view" spacing="10" minWidth="0">
+                <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Installations" styleClass="section-heading"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="refreshInstallationsButton" text="Refresh" styleClass="btn-outline-small"/>
+                </HBox>
+                <ScrollPane fx:id="installationsScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                    <VBox spacing="20" minWidth="0">
+                        <padding><Insets top="0" right="10" bottom="48" left="0"/></padding>
+                        <VBox fx:id="installationsListBox" spacing="8"/>
+                    </VBox>
+                </ScrollPane>
+                <Label fx:id="installationsFolderLabel" styleClass="status-label"/>
+            </VBox>
+
+            <!-- ============ MODPACKS VIEW ============ -->
+            <VBox fx:id="modpacksView" visible="false" managed="false" styleClass="settings-view" spacing="12" minWidth="0">
+                <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Modpacks" styleClass="section-heading"/>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <ToggleButton fx:id="modpackBrowseTabBtn" text="Browse Modrinth" styleClass="chip" selected="true"/>
+                        <ToggleButton fx:id="modpackInstalledTabBtn" text="My Modpacks" styleClass="chip"/>
+                    </HBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="importModpackButton" text="Import .mrpack" styleClass="btn-outline"/>
+                </HBox>
+                <Label text="Search and install modpacks directly from Modrinth (Fabric, Quilt, Forge, NeoForge), or import a local .mrpack file." styleClass="hero-subtitle"/>
+
+                <VBox fx:id="modpackBrowsePane" spacing="10" VBox.vgrow="ALWAYS" minWidth="0">
+                    <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                        <TextField fx:id="modpackSearchField" promptText="Search modpacks (for example: fabulously optimized, prominence, cobblemon)..."
+                                   styleClass="res-field" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                   prefHeight="36" minHeight="36" maxHeight="36"/>
+                        <Button fx:id="modpackSearchButton" text="Search" minWidth="80" prefHeight="36" minHeight="36" maxHeight="36" styleClass="btn-play-small"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10" minWidth="0">
+                        <HBox fx:id="modpackCategoryBox" spacing="8"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="modpackLoaderComboBox" prefWidth="128" minWidth="112" prefHeight="30" minHeight="30" maxHeight="30" styleClass="version-dropdown"/>
+                        <CheckBox fx:id="modpackMatchMcCheckBox" text="Match selected MC version" styleClass="setting-checkbox"/>
+                    </HBox>
+                    <Label fx:id="modpackSearchStatusLabel" styleClass="status-label"/>
+                    <ScrollPane fx:id="modpackBrowseScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                        <VBox fx:id="modpackSearchResultsBox" spacing="10">
+                            <padding><Insets top="0" right="10" bottom="48" left="0"/></padding>
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+
+                <VBox fx:id="modpackInstalledPane" spacing="8" VBox.vgrow="ALWAYS" minWidth="0" visible="false" managed="false">
+                    <ScrollPane fx:id="modpacksScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                        <VBox fx:id="modpacksListBox" spacing="8">
+                            <padding><Insets top="0" right="10" bottom="48" left="0"/></padding>
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+
+                <ProgressBar fx:id="modpackImportProgress" prefWidth="400" visible="false" managed="false"/>
+                <Label fx:id="modpackImportStatusLabel" styleClass="status-label"/>
+            </VBox>
+
+            <!-- ============ BROWSE MODS VIEW ============ -->
+            <VBox fx:id="browseModsView" visible="false" managed="false" styleClass="settings-view" spacing="14" minWidth="0">
+                <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+                <Label text="Mods" styleClass="section-heading"/>
+                <Label fx:id="browseModsContextLabel" text="" styleClass="hero-subtitle"/>
+                <HBox fx:id="customModsFolderBar" spacing="8" alignment="CENTER_LEFT" styleClass="install-row" minWidth="0">
+                    <Label fx:id="customModsFolderLabel" text="Mods folder: Default" styleClass="install-subtitle" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity" textOverrun="CENTER_ELLIPSIS"/>
+                    <Button fx:id="changeModsFolderButton" text="Change" styleClass="btn-outline-small" minWidth="-Infinity"/>
+                    <Button fx:id="openModsFolderButton" text="Open" styleClass="btn-icon" minWidth="-Infinity"/>
+                    <Button fx:id="resetModsFolderButton" text="Reset" styleClass="btn-icon" minWidth="-Infinity" visible="false" managed="false"/>
+                </HBox>
+
+                <HBox fx:id="modFabricBanner" styleClass="banner" spacing="12" alignment="CENTER_LEFT" visible="false" managed="false">
+                    <Label text="Mods need a Mod Loader (Fabric, Forge, NeoForge, or Quilt). Click to enable Fabric." styleClass="banner-text" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="modFabricButton" text="Turn on Fabric" styleClass="btn-play-small"/>
+                    <Button fx:id="modFabricDismissButton" text="&#x2715;" styleClass="btn-play-small"/>
+                </HBox>
+
+                <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                    <TextField fx:id="modSearchField" promptText="Search mods (for example: sodium, minimap)..."
+                               styleClass="res-field" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                               prefHeight="36" minHeight="36" maxHeight="36"/>
+                    <Button fx:id="modSearchButton" text="Search" minWidth="80" prefHeight="36" minHeight="36" maxHeight="36" styleClass="btn-play-small"/>
+                </HBox>
+                <HBox fx:id="modCategoryBox" spacing="8"/>
+                <Label fx:id="modSearchStatusLabel" styleClass="status-label"/>
+
+                <ScrollPane fx:id="browseModsScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="modSearchResultsBox" spacing="10">
+                        <padding><Insets top="0" right="10" bottom="48" left="0"/></padding>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+
+            <!-- ============ RESOURCE PACKS VIEW ============ -->
+            <VBox fx:id="resourcePacksView" visible="false" managed="false" styleClass="settings-view" spacing="14" minWidth="0">
+                <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+                <HBox alignment="CENTER_LEFT" spacing="10" minWidth="0">
+                    <Label text="Resource Packs" styleClass="section-heading"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="importResourcePackButton" text="Import .zip" styleClass="btn-outline"/>
+                    <Button fx:id="openResourcePacksFolderButton" text="Folder" styleClass="btn-outline-small"/>
+                </HBox>
+                <Label fx:id="resourcePacksContextLabel" text="Install resource packs from Modrinth for your selected Minecraft version, or import a local .zip file." styleClass="hero-subtitle"/>
+
+                <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                    <TextField fx:id="resourcePackSearchField" promptText="Search resource packs (for example: faithful, bare bones, fresh animations)..."
+                               styleClass="res-field" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                               prefHeight="36" minHeight="36" maxHeight="36"/>
+                    <Button fx:id="resourcePackSearchButton" text="Search" minWidth="80" prefHeight="36" minHeight="36" maxHeight="36" styleClass="btn-play-small"/>
+                </HBox>
+                <HBox fx:id="resourcePackCategoryBox" spacing="8"/>
+                <Label fx:id="resourcePackSearchStatusLabel" styleClass="status-label"/>
+
+                <ScrollPane fx:id="resourcePacksScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="resourcePackSearchResultsBox" spacing="10">
+                        <padding><Insets top="0" right="10" bottom="48" left="0"/></padding>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+
+            <!-- Capes view (Official KPE Launcher built-in capes only) -->
+            <VBox fx:id="capesView" visible="false" managed="false" styleClass="settings-view" spacing="14" minWidth="0">
+                <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+                <HBox alignment="CENTER_LEFT" spacing="10" minWidth="0">
+                    <Label text="Capes" styleClass="section-heading"/>
+                    <Label fx:id="capesEquippedLabel" text="None (Vanilla)" styleClass="cape-badge-static"/>
+                </HBox>
+                <Label text="Equip an official KPE Launcher cape. Works on Elytra and hot-reloads live in KPE Client." styleClass="hero-subtitle" wrapText="true"/>
+
+                <ScrollPane fx:id="capesScrollPane" fitToWidth="true" styleClass="installations-scroll" VBox.vgrow="ALWAYS">
+                    <VBox spacing="16">
+                        <padding><Insets top="2" right="10" bottom="48" left="2"/></padding>
+
+                        <!-- Active Cape Preview Card -->
+                        <HBox alignment="CENTER_LEFT" spacing="18" styleClass="install-row">
+                            <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                            <StackPane style="-fx-background-color: rgba(15, 23, 42, 0.85); -fx-background-radius: 10; -fx-border-color: rgba(56, 189, 248, 0.35); -fx-border-radius: 10; -fx-padding: 8;" minWidth="88" minHeight="132" maxWidth="88" maxHeight="132">
+                                <ImageView fx:id="capesPreviewImage" fitWidth="70" fitHeight="112" preserveRatio="true" smooth="false"/>
+                            </StackPane>
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label text="EQUIPPED CAPE" styleClass="field-label"/>
+                                <Label fx:id="capesPreviewTitleLabel" text="No Cape Equipped" styleClass="subsection-heading"/>
+                                <Label fx:id="capesPreviewSubLabel" text="Select an official animated or static KPE cape below." styleClass="hero-subtitle" wrapText="true"/>
+                                <HBox spacing="8">
+                                    <Label text="Official KPE Capes" styleClass="cape-badge-static"/>
+                                    <Label text="Elytra Supported" styleClass="cape-badge-static"/>
+                                    <Label text="Live In-Game Hot-Reload" styleClass="cape-badge-anim"/>
+                                </HBox>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Animated KPE Capes (4 GIF-style live animated capes) -->
+                        <Label text="Animated Capes (4)" styleClass="subsection-heading"/>
+                        <FlowPane fx:id="capesAnimGalleryPane" hgap="12" vgap="12"/>
+
+                        <!-- Static KPE Capes (6 PNG-style capes) -->
+                        <Label text="Static Capes (6)" styleClass="subsection-heading"/>
+                        <FlowPane fx:id="capesGalleryPane" hgap="12" vgap="12"/>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+
+            <!-- Floating top-left controls shown when the sidebar is completely hidden -->
+            <HBox fx:id="floatingSidebarBar" spacing="8" alignment="CENTER_LEFT"
+                  StackPane.alignment="TOP_LEFT" maxWidth="-Infinity" maxHeight="-Infinity"
+                  pickOnBounds="false" visible="false" managed="false">
+                <StackPane.margin><Insets top="14" left="16"/></StackPane.margin>
+                <Button fx:id="floatingShowSidebarButton" text="☰  Sidebar" visible="false" managed="false" styleClass="btn-floating-sidebar"/>
+                <Button fx:id="floatingAccountButton" text="Select Account ▾" mnemonicParsing="false" styleClass="btn-floating-sidebar"/>
+            </HBox>
+
+            <!-- Floating bottom-right Quick-Scroll ▲/▼ pill positioned clear of the vertical scrollbar -->
+            <HBox fx:id="quickScrollBar" spacing="6" alignment="CENTER"
+                  StackPane.alignment="BOTTOM_RIGHT" maxWidth="-Infinity" maxHeight="-Infinity"
+                  pickOnBounds="false" visible="false" managed="false">
+                <StackPane.margin><Insets bottom="14" right="54"/></StackPane.margin>
+                <Button fx:id="quickScrollUpButton" text="▲" mnemonicParsing="false" styleClass="quick-scroll-btn"
+                        minWidth="34" prefWidth="34" maxWidth="34" minHeight="30" prefHeight="30" maxHeight="30"/>
+                <Button fx:id="quickScrollDownButton" text="▼" mnemonicParsing="false" styleClass="quick-scroll-btn"
+                        minWidth="34" prefWidth="34" maxWidth="34" minHeight="30" prefHeight="30" maxHeight="30"/>
+            </HBox>
+
+        </StackPane>
+    </center>
+
+    <!-- Very Bottom: Console strip (when idle) & Full-Width Pojav/Mojo Progress Bar (when downloading/launching) -->
+    <bottom>
+        <VBox styleClass="console-bar" minWidth="0">
+            <HBox fx:id="consoleBarRow" spacing="10" alignment="CENTER_LEFT" minWidth="0">
+                <padding><Insets top="6" right="12" bottom="6" left="12"/></padding>
+                <Label fx:id="consoleLabel" text="Ready." styleClass="console-text" minWidth="0" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            </HBox>
+
+            <StackPane fx:id="pojavTaskDrawer" styleClass="pojav-bottom-bar"
+                       minHeight="28" prefHeight="28" maxHeight="28" minWidth="0"
+                       visible="false" managed="false">
+                <!-- Subtle full-height progress tint matching the compact console strip -->
+                <Region fx:id="bottomProgressFill" styleClass="pojav-glow-fill"
+                        StackPane.alignment="CENTER_LEFT"
+                        minWidth="0" prefWidth="0" maxWidth="0" maxHeight="Infinity"
+                        mouseTransparent="true"/>
+
+                <!-- Slim 1.5px top progress accent line -->
+                <Region fx:id="bottomProgressTopLine" styleClass="pojav-glow-topline"
+                        StackPane.alignment="TOP_LEFT"
+                        minWidth="0" prefWidth="0" maxWidth="0" minHeight="1.5" prefHeight="1.5" maxHeight="1.5"
+                        mouseTransparent="true"/>
+
+                <!-- Hidden standard ProgressBar kept for state binding compatibility -->
+                <ProgressBar fx:id="downloadProgress" visible="false" managed="false" progress="0.0"/>
+
+                <!-- Compact console-style progress row -->
+                <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0" style="-fx-background-color: transparent;">
+                    <padding><Insets top="0" right="12" bottom="0" left="12"/></padding>
+                    <Label fx:id="taskPhaseBadge" text="DOWNLOADING" styleClass="pojav-phase-badge"/>
+                    <Label fx:id="progressDetailLabel" styleClass="pojav-task-file" minWidth="0"
+                           HBox.hgrow="ALWAYS" maxWidth="Infinity" textOverrun="ELLIPSIS" text="Preparing files..."/>
+                    <Label fx:id="taskSpeedSizeLabel" styleClass="pojav-speed-chip" text="0.0 / 0.0 MB"/>
+                    <Label fx:id="taskPercentBadge" styleClass="pojav-percent-badge" text="0%"/>
+                    <Button fx:id="cancelButton" text="✕ Cancel" styleClass="pojav-cancel-btn" minWidth="58"/>
+                </HBox>
+            </StackPane>
+        </VBox>
+    </bottom>
+
+</BorderPane>

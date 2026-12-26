@@ -1,0 +1,119 @@
+name: Build and sign installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 2.2.108)'
+        required: true
+        type: string
+      signing_policy:
+        description: 'SignPath signing policy slug'
+        required: true
+        default: 'test-signing'
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-and-sign:
+    # SignPath OSS requires all build jobs to run on GitHub-hosted runners.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Determine version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $ver = '${{ inputs.version }}'
+          } else {
+            $ver = '${{ github.ref_name }}'.TrimStart('v')
+          }
+          "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Building KPE Launcher $ver"
+
+      - name: Build jar with Maven
+        shell: pwsh
+        run: mvn -B clean package
+
+      - name: Build compact jlink runtime
+        shell: pwsh
+        run: |
+          $jlink = Join-Path $env:JAVA_HOME 'bin\jlink.exe'
+          & $jlink --module-path "target/modules;$env:JAVA_HOME\jmods" `
+            --add-modules site.kpeclub.launcher,jdk.crypto.ec,jdk.crypto.mscapi `
+            --output target/runtime --strip-debug --compress=zip-9 --no-header-files --no-man-pages
+          if ($LASTEXITCODE -ne 0) { throw 'jlink failed' }
+          Remove-Item -Path target/runtime/legal -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Compile unsigned installer
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'Inno Setup ISCC.exe not found' }
+          & $iscc KPEClubLauncher.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
+          Get-ChildItem Output\*.exe | Select-Object Name, Length
+
+      - name: Upload unsigned installer for SignPath
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: Output/KPE-Launcher-Setup-*.exe
+          archive: false
+          retention-days: 1
+
+      - name: Submit signing request to SignPath
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ github.event_name == 'push' && 'release-signing' || inputs.signing_policy }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          parameters: |
+            version: ${{ env.RELEASE_VERSION }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Verify Authenticode signature
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem signed\*.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Signed installer not found' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $exe.FullName
+          Write-Host "Status: $($sig.Status) | Publisher: $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { throw "Invalid signature: $($sig.Status)" }
+          "SIGNED_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Publish GitHub release
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" "$env:SIGNED_EXE" `
+            --title "KPE Launcher v$env:RELEASE_VERSION" `
+            --generate-notes

@@ -1,0 +1,11 @@
+target/
+Output/
+.mvn/
+.env
+*.pfx
+*.p12
+*.key
+kpeclub.pfx
+installer/KPEClub-Publisher.cer
+src/main/resources/kpe-config.properties
+installer/app-config.iss
