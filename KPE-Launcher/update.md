@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.112 (2026-12-26)
+
+* **Fixed KPE Client Installations Missing From "My Games" (`MainController.java`):** KPE Client rows are synthesized from the mod JAR present in `.minecraft/mods/`, but the launcher deletes that JAR after the game exits (it crashes other launchers), so after a normal session the rows vanished even though KPE Client was still installed and recorded. The scan now also reads the persisted install records in `kpeclient-installations.json` (written when KPE Client is installed, cleared when it is removed), so **KPE Client 1.21.11** and **KPE Client 1.16.5** stay listed and remain launchable — clicking Play re-installs the JAR. Records for unsupported versions are ignored, and the row still disappears when the player removes KPE Client.
+
 ## KPE Launcher v2.2.111 (2026-12-26)
 
 * **Fixed Mod / Resource Pack / Modpack Icons Still Showing Only Letter Placeholders (`optimize-runtime.ps1`, `WebpSupport.java`, `MainController.java`):** The bundled runtime image was pruned after `jlink` by deleting `awt.dll` (and the other AWT natives), but `javax.imageio.ImageIO` — which `WebpSupport` uses to decode Modrinth's WebP icons — loads `awt.dll` while `ImageIO` initialises. In the packaged launcher that threw `UnsatisfiedLinkError: no awt in system library path`, which was swallowed, so every icon decode returned `null` and all cards kept their placeholder letter. `awt.dll` is no longer pruned (only ~1.5 MB), so the WebP/PNG/GIF icon pipeline from v2.2.108 now actually runs in the installed launcher. Decode failures now also print a one-time `[Icons]` / `[WebP]` diagnostic to stderr instead of failing silently.

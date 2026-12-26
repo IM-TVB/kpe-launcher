@@ -2935,13 +2935,19 @@ public class MainController {
             }
 
             // Synthesize KPE Client installation entries whenever the KPE Client JAR is actually
-            // installed for a supported Minecraft version (in mods/ or, with a custom mods folder,
-            // in the private launcher cache) and its Fabric loader profile exists on disk. A
-            // leftover record from an earlier launch (the launcher deletes the JAR after each
-            // game exits) must not keep showing a row that cannot be launched.
+            // installed for a supported Minecraft version and its Fabric loader profile exists on disk.
+            //
+            // The JAR is removed from mods/ again once the game exits (it crashes other launchers),
+            // so the row must NOT depend on the JAR still being there. Three sources are combined:
+            //   1. the JAR present in mods/ (game currently installed / running),
+            //   2. the private launcher cache .kpelauncher/kpe-client-mods/ (custom mods folder mode),
+            //   3. the persisted install records in kpeclient-installations.json — written when the
+            //      player actually installed KPE Client for a version, so the row survives the JAR
+            //      cleanup and the player can still launch it again.
             LauncherSettings kpeSettings = LauncherConfig.loadSettings();
             java.util.Set<String> diskKpe = site.kpeclub.launcher.launch.FpsBoost
                     .detectInstalledKpeClientModVersions(LauncherConfig.GAME_DIR);
+            java.util.Set<String> recordedKpe = LauncherConfig.loadKpeClientInstalledVersions();
             java.util.Set<String> installedKpeVersions = new java.util.LinkedHashSet<>();
             for (String mcVer : site.kpeclub.launcher.launch.FpsBoost.KPE_CLIENT_SUPPORTED_VERSIONS_ORDERED) {
                 boolean customFolder = kpeSettings.getCustomModsFolder("kpe-client:" + mcVer) != null;
@@ -2956,6 +2962,11 @@ public class MainController {
                         }
                     } catch (Exception ignored) {
                     }
+                } else if (recordedKpe.contains(mcVer)
+                        && site.kpeclub.launcher.launch.FpsBoost.isKpeClientSupportedVersion(mcVer)) {
+                    // The player installed KPE Client for this version before; the JAR was cleaned up
+                    // after the last game exit, but launching the row installs it again.
+                    installedKpeVersions.add(mcVer);
                 }
             }
 

@@ -1,10 +1,10 @@
-# KPE Launcher v2.2.111
+# KPE Launcher v2.2.112
 
 A lightweight, secure, and modern custom Minecraft Java Edition launcher built with **Java 21** and **JavaFX 21**, designed for the **KPE Club** community and optimized for both modern gaming PCs and legacy GPUs on **Windows 10 / 11 (x64 and x86)**. (The bundled Java 17 runtime requires Windows 10 or newer; both 32-bit and 64-bit installers enforce this.)
 
 ---
 
-## Key Features in v2.2.111
+## Key Features in v2.2.112
 
 ### 1. Security & Integrity Hardening
 - **Pinned SHA-256 & Authenticode Auto-Updater (`LauncherUpdater`)**:
