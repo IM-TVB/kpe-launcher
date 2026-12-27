@@ -2,6 +2,7 @@ package site.kpeclub.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -9,10 +10,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
  * Client-side backport of modern (1.20.5 - 1.21.11) entity attributes for Minecraft 1.16.5.
@@ -26,9 +27,16 @@ import java.util.Set;
 public final class KpeModernCompat {
     public static final ResourceLocation SCALE_ID = new ResourceLocation("minecraft", "scale");
     public static final ResourceLocation LEGACY_SCALE_ID = new ResourceLocation("minecraft", "generic.scale");
+    /**
+     * Custom plugin channel that carries entity scales to 1.16.5 clients. ViaBackwards strips
+     * {@code minecraft:scale} from attribute packets (no pre-1.20.5 equivalent exists), so this
+     * is the only way a modern server can forward scale data to a 1.16.5 client.
+     * Payload: repeated {@code VarInt entityId, Float scale}.
+     */
+    public static final ResourceLocation SCALE_CHANNEL = new ResourceLocation("kpe", "scale");
 
-    private static final Map<Integer, Float> ENTITY_SCALES = new HashMap<>();
-    private static final Set<Attribute> SCALE_ATTRIBUTES = new HashSet<>();
+    private static final Map<Integer, Float> ENTITY_SCALES = new ConcurrentHashMap<>();
+    private static final Set<Attribute> SCALE_ATTRIBUTES = new CopyOnWriteArraySet<>();
 
     private KpeModernCompat() {}
 
@@ -100,6 +108,26 @@ public final class KpeModernCompat {
             double value = ((LivingEntity) entity).getAttributeValue(matched);
             if (value > 0.0 && value < 64.0) {
                 ENTITY_SCALES.put(entity.getId(), (float) Math.max(0.0625, Math.min(16.0, value)));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Applies entity scales received through the {@code kpe:scale} plugin channel.
+     * The packet data may carry one or more {@code VarInt entityId, Float scale} pairs.
+     */
+    public static void applyPluginScale(FriendlyByteBuf data) {
+        if (data == null) return;
+        try {
+            while (data.isReadable()) {
+                int entityId = data.readVarInt();
+                float scale = data.readFloat();
+                if (scale > 0.0f && Float.isFinite(scale)) {
+                    ENTITY_SCALES.put(entityId, Math.max(0.0625f, Math.min(16.0f, scale)));
+                } else {
+                    ENTITY_SCALES.remove(entityId);
+                }
             }
         } catch (Throwable ignored) {
         }

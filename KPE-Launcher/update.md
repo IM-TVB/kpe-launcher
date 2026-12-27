@@ -1,5 +1,12 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.117 (2026-12-27)
+
+* **Fixed Khmer/Unicode Font Not Applying On KPE Client 1.16.5 (`FpsBoost.java`, `GameLauncher.java`, bundled 1.16.5 mod):** In v2.2.116 the launcher wrote `forceUnicodeFont:true` into `options.txt` before launching, but a game session that was still open (or exited seconds later) re-saved its own `options.txt` with `forceUnicodeFont:false`, and the new session read the stale value — so Khmer/Unicode hologram text still rendered as `????`. The write is now re-applied on every 1.16.5 KPE Client launch (the one-time marker is gone), and the bundled mod itself enforces the option in-game right after 1.16.5 loads options (`UnicodeFontMixin` on `Options.load`), which makes the fix immune to that race. The value is persisted as `true` on the next settings save.
+* **New `kpe:scale` plugin channel for real entity scale on 1.16.5 (bundled 1.16.5 mod):** Deeper analysis of the live server traffic proved ViaBackwards strips `minecraft:scale` from attribute packets before they ever reach a 1.16.5 client (it has no pre-1.20.5 equivalent, and ViaBackwards explicitly lists legacy attribute handling as unfixable) — so client-side capture of scale from attribute packets can never fire. The mod now also listens for a custom `kpe:scale` plugin message (`ScalePluginMessageMixin`; payload = repeated `VarInt entityId`, `Float scale`), letting servers that want real scaled players/mobs/holograms on 1.16.5 forward the data through ViaVersion; the existing `EntityScaleRenderMixin` renders it immediately.
+* **Compatibility note:** Modern hologram visibility (named ArmorStands exempted from FPS culling) from v2.2.116 is confirmed working on 1.16.5.
+* Bundled 1.16.5 KPE Client JAR checksum updated (v1.2.96) so existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.116 (2026-12-27)
 
 * **Modern Holograms & Attribute Scale on KPE Client 1.16.5:** Backported client-side support for modern (1.20.5–1.21.11) server features so 1.16.5 can play on ViaVersion-backed servers like the newest client:

@@ -41,7 +41,9 @@
     "FarFogMixin",
     "SoundCullMixin",
     "ModernAttributePacketMixin",
-    "EntityScaleRenderMixin"
+    "EntityScaleRenderMixin",
+    "ScalePluginMessageMixin",
+    "UnicodeFontMixin"
   ],
   "injectors": {
     "defaultRequire": 1

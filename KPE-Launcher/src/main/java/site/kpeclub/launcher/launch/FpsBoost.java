@@ -1136,9 +1136,9 @@ public final class FpsBoost {
     /** Bundled KPE Client mod JARs indexed by exact Minecraft version. */
     private static final Map<String, BundledKpeMod> BUNDLED_KPE_CLIENT_MODS = Map.of(
             "1.16.5", new BundledKpeMod(
-                    "/mods/kpeclient-1.16.5-1.2.95.jar",
-                    "kpeclient-1.16.5-1.2.95.jar",
-                    "e3d055fbd29fa338e56c35fba86b80bc72d8c8aafc80eebd57f1621baf2d1c7c"
+                    "/mods/kpeclient-1.16.5-1.2.96.jar",
+                    "kpeclient-1.16.5-1.2.96.jar",
+                    "6229ec79cee648679237960e9e6021556d696b1e935878830ee376f73d32d339"
             ),
             "1.21.11", new BundledKpeMod(
                     "/mods/kpeclient-1.21.11-1.2.98.jar",
@@ -1620,15 +1620,18 @@ public final class FpsBoost {
     }
 
     /**
-     * Enables the legacy Unicode glyph font in 1.16.5's options.txt once so Khmer/Unicode hologram
-     * text from modern servers renders properly instead of "????". Newer Minecraft versions load
-     * Unicode glyphs automatically. A one-time marker lets players change the setting later.
+     * Ensures the legacy Unicode glyph font is enabled in 1.16.5's options.txt so Khmer/Unicode
+     * hologram text from modern servers renders properly instead of "????". Newer Minecraft
+     * versions load Unicode glyphs automatically.
+     *
+     * <p>Re-applied on every 1.16.5 KPE Client launch (not once): another game session that is
+     * still open or exits a moment after the write re-saves its own options.txt with
+     * {@code forceUnicodeFont:false}, so a one-shot marker would leave the value stale. The
+     * bundled 1.16.5 mod additionally enforces the option in-game, which closes the race fully.
      */
-    public static void enableUnicodeFontOnce(Path gameDir) {
+    public static void enableUnicodeFont(Path gameDir) {
         try {
             Path root = gameDir != null ? gameDir : LauncherConfig.GAME_DIR;
-            Path marker = Safe.resolveInside(root, "config/.kpe-unicode-font-v1.done");
-            if (Files.exists(marker)) return;
             Path file = Safe.resolveInside(root, "options.txt");
             List<String> lines = Files.isRegularFile(file)
                     ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
@@ -1639,17 +1642,20 @@ public final class FpsBoost {
                     break;
                 }
             }
+            boolean changed = false;
             if (idx >= 0) {
                 if (!"true".equals(lines.get(idx).substring("forceUnicodeFont:".length()).trim())) {
                     lines.set(idx, "forceUnicodeFont:true");
+                    changed = true;
                 }
             } else {
                 lines.add("forceUnicodeFont:true");
+                changed = true;
             }
-            Files.createDirectories(file.getParent());
-            Files.write(file, lines, StandardCharsets.UTF_8);
-            Files.createDirectories(marker.getParent());
-            Files.writeString(marker, "");
+            if (changed) {
+                Files.createDirectories(file.getParent());
+                Files.write(file, lines, StandardCharsets.UTF_8);
+            }
         } catch (Exception ignored) {
         }
     }
