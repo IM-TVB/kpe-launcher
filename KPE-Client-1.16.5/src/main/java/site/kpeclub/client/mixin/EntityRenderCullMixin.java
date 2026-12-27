@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import site.kpeclub.client.KpeClient;
 import site.kpeclub.client.KpeConfig;
+import site.kpeclub.client.KpeModernCompat;
 
 import java.util.Arrays;
 
@@ -105,6 +106,8 @@ public class EntityRenderCullMixin {
             E entity, Frustum frustum, double camX, double camY, double camZ,
             CallbackInfoReturnable<Boolean> cir) {
         if (!kpeclient$boostActive || entity == null) return;
+        // Never cull modern holograms (TextDisplay -> named ArmorStand via ViaVersion).
+        if (KpeModernCompat.isHologram(entity)) return;
 
         // Always allow players (distance-capped only on-screen), projectiles, and bosses
         if (entity instanceof Player
@@ -170,6 +173,7 @@ public class EntityRenderCullMixin {
             E entity, Frustum frustum, double camX, double camY, double camZ,
             CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() || !kpeclient$boostActive || entity == null) return;
+        if (KpeModernCompat.isHologram(entity)) return;
 
         if (entity instanceof Projectile
                 || entity instanceof EnderDragon

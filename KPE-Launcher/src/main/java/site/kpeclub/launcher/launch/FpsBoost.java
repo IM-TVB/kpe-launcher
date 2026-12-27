@@ -1138,7 +1138,7 @@ public final class FpsBoost {
             "1.16.5", new BundledKpeMod(
                     "/mods/kpeclient-1.16.5-1.2.95.jar",
                     "kpeclient-1.16.5-1.2.95.jar",
-                    "44984d340e5cbe89f2de5e8bf00364e998957e131cfacbe338d46158de9fa8a4"
+                    "e3d055fbd29fa338e56c35fba86b80bc72d8c8aafc80eebd57f1621baf2d1c7c"
             ),
             "1.21.11", new BundledKpeMod(
                     "/mods/kpeclient-1.21.11-1.2.98.jar",
@@ -1615,6 +1615,41 @@ public final class FpsBoost {
                 Files.createDirectories(file.getParent());
                 Files.write(file, lines, StandardCharsets.UTF_8);
             }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * Enables the legacy Unicode glyph font in 1.16.5's options.txt once so Khmer/Unicode hologram
+     * text from modern servers renders properly instead of "????". Newer Minecraft versions load
+     * Unicode glyphs automatically. A one-time marker lets players change the setting later.
+     */
+    public static void enableUnicodeFontOnce(Path gameDir) {
+        try {
+            Path root = gameDir != null ? gameDir : LauncherConfig.GAME_DIR;
+            Path marker = Safe.resolveInside(root, "config/.kpe-unicode-font-v1.done");
+            if (Files.exists(marker)) return;
+            Path file = Safe.resolveInside(root, "options.txt");
+            List<String> lines = Files.isRegularFile(file)
+                    ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
+            int idx = -1;
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).startsWith("forceUnicodeFont:")) {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx >= 0) {
+                if (!"true".equals(lines.get(idx).substring("forceUnicodeFont:".length()).trim())) {
+                    lines.set(idx, "forceUnicodeFont:true");
+                }
+            } else {
+                lines.add("forceUnicodeFont:true");
+            }
+            Files.createDirectories(file.getParent());
+            Files.write(file, lines, StandardCharsets.UTF_8);
+            Files.createDirectories(marker.getParent());
+            Files.writeString(marker, "");
         } catch (Exception ignored) {
         }
     }

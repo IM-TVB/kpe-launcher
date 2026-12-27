@@ -404,6 +404,9 @@ public class GameLauncher {
         if (settings.isFpsBoost() || kpeClientMode) {
             FpsBoost.applyOptimizedModConfigs(activeGameDir, false, kpeClientMode);
             FpsBoost.applyFpsOptions(sharedGameDir, kpeClientMode);
+            if (kpeClientMode && "1.16.5".equals(LauncherSettings.mcVersionOf(versionId))) {
+                FpsBoost.enableUnicodeFontOnce(sharedGameDir);
+            }
         }
         pb.redirectErrorStream(true);
         Process process = pb.start();

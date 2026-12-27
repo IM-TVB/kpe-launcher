@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import site.kpeclub.client.KpeClient;
 import site.kpeclub.client.KpeConfig;
+import site.kpeclub.client.KpeModernCompat;
 
 @Mixin(EntityRenderer.class)
 public class NameTagCullMixin<T extends Entity> {
@@ -50,6 +51,10 @@ public class NameTagCullMixin<T extends Entity> {
         if (!kpeclient$active || kpeclient$smartZoom || entity == null
                 || entity == kpeclient$localPlayer || entity == kpeclient$crosshairEntity
                 || kpeclient$localPlayer == null) return;
+
+        // Modern holograms (TextDisplay translated to named ArmorStand by ViaVersion) must stay
+        // visible at any distance, just like in 1.21.11, regardless of the FPS culling tier.
+        if (KpeModernCompat.isHologram(entity)) return;
 
         double dx = entity.getX() - kpeclient$px;
         double dy = entity.getY() - kpeclient$py;

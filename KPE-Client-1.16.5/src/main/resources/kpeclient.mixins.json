@@ -39,7 +39,9 @@
     "NoEffectsMixin",
     "SkyCullMixin",
     "FarFogMixin",
-    "SoundCullMixin"
+    "SoundCullMixin",
+    "ModernAttributePacketMixin",
+    "EntityScaleRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

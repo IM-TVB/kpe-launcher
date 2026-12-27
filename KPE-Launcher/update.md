@@ -1,5 +1,14 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.116 (2026-12-27)
+
+* **Modern Holograms & Attribute Scale on KPE Client 1.16.5:** Backported client-side support for modern (1.20.5–1.21.11) server features so 1.16.5 can play on ViaVersion-backed servers like the newest client:
+  * `KpeModernCompat` registers modern attribute IDs (`minecraft:scale`, `gravity`, `step_height`, `jump_strength`, `fall_damage_multiplier`, `attack_knockback`, `safe_fall_distance`, `block_interaction_range`, `entity_interaction_range`, `max_absorption`, `burning_time`, `oxygen_bonus`, `flying_speed` and their `generic.*` aliases), eliminating `Entity ... does not have attribute null` warnings.
+  * `ModernAttributePacketMixin` captures the server's `scale` attribute on players, mobs and holograms; `EntityScaleRenderMixin` applies it around `EntityRenderer.render` so models, nametags and hologram text scale uniformly without shifting position.
+  * `NameTagCullMixin` and `EntityRenderCullMixin` now exempt named ArmorStand holograms (ViaVersion's TextDisplay translation) from distance/crowd culling, so modern holograms stay visible at any distance like in 1.21.11.
+  * `FpsBoost.enableUnicodeFontOnce` enables `forceUnicodeFont:true` once in 1.16.5's `options.txt` so Khmer/Unicode hologram text renders properly instead of `????` (one-time marker respects later player changes).
+  * Bundled 1.16.5 KPE Client JAR checksum updated so existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.115 (2026-12-27)
 
 * **Optimized KPE Client Mods (1.16.5 & 1.21.11):** Rebuilt both bundled KPE Client Fabric mods with hot-path optimizations for smoother gameplay, especially on low-core CPUs and high FPS:
