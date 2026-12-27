@@ -11,7 +11,7 @@
 ;     and game files (%APPDATA%\.minecraft).
 
 #define MyAppName "KPE Launcher"
-#define MyAppVersion "2.2.117"
+#define MyAppVersion "2.2.118"
 ; Compile with  ISCC /DLegacy32 KPEClubLauncher.iss  for the 32-bit installer (works on 32-bit AND
 ; 64-bit Windows, and on older PCs). Without it you get the 64-bit installer.
 #ifdef Legacy32

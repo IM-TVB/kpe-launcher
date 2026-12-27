@@ -1136,9 +1136,9 @@ public final class FpsBoost {
     /** Bundled KPE Client mod JARs indexed by exact Minecraft version. */
     private static final Map<String, BundledKpeMod> BUNDLED_KPE_CLIENT_MODS = Map.of(
             "1.16.5", new BundledKpeMod(
-                    "/mods/kpeclient-1.16.5-1.2.96.jar",
-                    "kpeclient-1.16.5-1.2.96.jar",
-                    "6229ec79cee648679237960e9e6021556d696b1e935878830ee376f73d32d339"
+                    "/mods/kpeclient-1.16.5-1.2.97.jar",
+                    "kpeclient-1.16.5-1.2.97.jar",
+                    "6a0fbc3ffb5a48591f92ab63a87a64087b79c7fb93b6674c89d489da1f342ff2"
             ),
             "1.21.11", new BundledKpeMod(
                     "/mods/kpeclient-1.21.11-1.2.98.jar",

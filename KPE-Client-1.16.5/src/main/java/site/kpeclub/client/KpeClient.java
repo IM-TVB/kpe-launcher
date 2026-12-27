@@ -90,6 +90,7 @@ public class KpeClient implements ClientModInitializer {
     public void onInitializeClient() {
         KpeLauncherGuard.verifyOrThrow();
         KpeModernCompat.registerModernAttributes();
+        KpeModernCompat.loadClientScaleConfig();
         config = KpeConfig.load();
         // Always start sprint active whenever ToggleSprint is enabled in settings
         if (config.toggleSprint) {

@@ -1,5 +1,18 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.118 (2026-12-27)
+
+* **Client-only scale recovery for KPE Client 1.16.5 (no server plugin needed):** ViaBackwards explicitly drops the `minecraft:scale` attribute during 1.21 → 1.20.5 and 1.20.5 → 1.20.3 translation, so arbitrary server-set scale can never arrive in a 1.16.5 attribute packet. This release adds the best client-only paths available:
+  * **`/attribute` chat feedback parsing (`ChatScaleMixin`):** when someone runs `/attribute @s minecraft:scale base set 2.0` (or 10.0, 0.5, …) on the server, the server's chat feedback is read locally and the named entity is scaled on the client — no server plugin or ViaBackwards change required.
+  * **Client-only `/kpe-scale` command (`ClientScaleCommandMixin`):** scale players, entity types or holograms on your own client without touching the server. Stored in `config/kpeclient-scale.properties` so overrides survive relaunches:
+    * `/kpe-scale player <name> <size>` — scale a named player/NPC
+    * `/kpe-scale entity <minecraft:type> <size>` — scale all entities of that type
+    * `/kpe-scale hologram <size>` — scale all named ArmorStand (ViaVersion TextDisplay) holograms
+    * `/kpe-scale debug` — log every custom payload channel once to find any server-provided scale data
+    * `/kpe-scale reset` — clear all client-side overrides
+  * **Known limit:** if a server plugin sets scale silently (no `/attribute` chat output and no `kpe:scale` plugin message), that value is removed by ViaBackwards and cannot be recovered by any 1.16.5 client mod. `/kpe-scale` lets you set the size yourself locally in that case.
+* Bundled 1.16.5 KPE Client JAR checksum updated (v1.2.97) so existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.117 (2026-12-27)
 
 * **Fixed Khmer/Unicode Font Not Applying On KPE Client 1.16.5 (`FpsBoost.java`, `GameLauncher.java`, bundled 1.16.5 mod):** In v2.2.116 the launcher wrote `forceUnicodeFont:true` into `options.txt` before launching, but a game session that was still open (or exited seconds later) re-saved its own `options.txt` with `forceUnicodeFont:false`, and the new session read the stale value — so Khmer/Unicode hologram text still rendered as `????`. The write is now re-applied on every 1.16.5 KPE Client launch (the one-time marker is gone), and the bundled mod itself enforces the option in-game right after 1.16.5 loads options (`UnicodeFontMixin` on `Options.load`), which makes the fix immune to that race. The value is persisted as `true` on the next settings save.

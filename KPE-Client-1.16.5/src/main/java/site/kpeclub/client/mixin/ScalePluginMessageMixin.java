@@ -30,8 +30,8 @@ public class ScalePluginMessageMixin {
     @Inject(method = "handleCustomPayload", at = @At("HEAD"))
     private void kpeclient$readPluginScale(ClientboundCustomPayloadPacket packet, CallbackInfo ci) {
         try {
-            if (packet == null || !KpeModernCompat.SCALE_CHANNEL.equals(packet.getIdentifier())) return;
-            KpeModernCompat.applyPluginScale(packet.getData());
+            if (packet == null) return;
+            KpeModernCompat.onCustomPayload(packet.getIdentifier(), packet.getData());
         } catch (Throwable ignored) {
         }
     }

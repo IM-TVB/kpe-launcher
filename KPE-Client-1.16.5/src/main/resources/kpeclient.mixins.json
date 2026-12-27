@@ -43,7 +43,9 @@
     "ModernAttributePacketMixin",
     "EntityScaleRenderMixin",
     "ScalePluginMessageMixin",
-    "UnicodeFontMixin"
+    "UnicodeFontMixin",
+    "ChatScaleMixin",
+    "ClientScaleCommandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
