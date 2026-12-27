@@ -403,7 +403,7 @@ public class GameLauncher {
         }
         if (settings.isFpsBoost() || kpeClientMode) {
             FpsBoost.applyOptimizedModConfigs(activeGameDir, false, kpeClientMode);
-            FpsBoost.applyFpsOptions(sharedGameDir);
+            FpsBoost.applyFpsOptions(sharedGameDir, kpeClientMode);
         }
         pb.redirectErrorStream(true);
         Process process = pb.start();

@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.114 (2026-12-27)
+
+* **More KPE Client FPS (`FpsBoost.java`, `GameLauncher.java`):** Enables five safe opt-in ModernFix performance mixins (`clear_fabric_mapping_tables`, `deduplicate_location`, `faster_item_rendering`, `blast_search_trees`, `reuse_datapacks`) and raises BadOptimizations' lightmap/sky-color recalculation intervals (80 → 160 ticks, 3 → 10 ticks) while preserving any higher user values or explicit overrides. Caps `simulationDistance` at 6 once on KPE Client launch (one-time marker, so raising it later in-game is respected; multiplayer servers still control their own simulation distance). Adds `clumps` (XP orb merging) to the FPS mod stack and keeps JIT hotness counters from decaying (`-XX:+UnlockDiagnosticVMOptions -XX:-UseCounterDecay`).
+
 ## KPE Launcher v2.2.113 (2026-12-26)
 
 * **Fixed missing app icon (`icon.ico`):** Rebuilt the Windows icon with BMP images from 16 to 128 px and a PNG image at 256 px. The old file stored its 16, 32 and 48 px images as PNG.

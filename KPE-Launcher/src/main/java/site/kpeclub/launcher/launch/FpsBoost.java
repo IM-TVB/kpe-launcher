@@ -54,6 +54,7 @@ public final class FpsBoost {
             "ferrite-core",
             "immediatelyfast",
             "entityculling",
+            "clumps",
             "moreculling",
             "modernfix",
             "modernfix-mvus",
@@ -1067,6 +1068,10 @@ public final class FpsBoost {
         boolean lowCoreCpu = cores <= 2;
         String regionSize = safeRam >= 10240 ? "16M" : (safeRam >= 4096 ? "8M" : "4M");
         flags.add("-XX:+UnlockExperimentalVMOptions");
+        // Keep JIT hotness counters from decaying so hot render/chunk-loop methods stay compiled.
+        // Requires -XX:+UnlockDiagnosticVMOptions; supported on Java 17 and 21.
+        flags.add("-XX:+UnlockDiagnosticVMOptions");
+        flags.add("-XX:-UseCounterDecay");
         flags.add("-XX:+UseG1GC");
         flags.add("-XX:+TieredCompilation");
         flags.add("-XX:+UseCompressedOops");
@@ -1532,16 +1537,31 @@ public final class FpsBoost {
      * Preserves a higher maxFps the player set themselves; writes only when something changes.
      */
     public static void applyFpsOptions(Path gameDir) {
+        applyFpsOptions(gameDir, false);
+    }
+
+    /**
+     * Unlocks the frame-rate cap in options.txt so FPS Boost / KPE Client can actually reach high
+     * FPS. VSync and a 60 FPS cap are Minecraft defaults and silently throttle every other boost.
+     * Preserves a higher maxFps the player set themselves; writes only when something changes.
+     *
+     * In KPE Client mode, also caps simulationDistance at 6 once (one-time marker so a player who
+     * raises it later in-game is not fought on every launch). Simulation distance controls how far
+     * entities/blocks tick in singleplayer; 12 chunks costs ~4x the tick area of 6 with almost no
+     * visible difference, while multiplayer uses the server's simulation distance anyway.
+     */
+    public static void applyFpsOptions(Path gameDir, boolean kpeClientMode) {
         try {
             Path root = gameDir != null ? gameDir : LauncherConfig.GAME_DIR;
             Path file = Safe.resolveInside(root, "options.txt");
             List<String> lines = Files.isRegularFile(file)
                     ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
             boolean changed = false;
-            int vsyncIdx = -1, maxFpsIdx = -1;
+            int vsyncIdx = -1, maxFpsIdx = -1, simDistIdx = -1;
             for (int i = 0; i < lines.size(); i++) {
                 if (vsyncIdx < 0 && lines.get(i).startsWith("enableVsync:")) vsyncIdx = i;
                 if (maxFpsIdx < 0 && lines.get(i).startsWith("maxFps:")) maxFpsIdx = i;
+                if (simDistIdx < 0 && lines.get(i).startsWith("simulationDistance:")) simDistIdx = i;
             }
             if (vsyncIdx >= 0) {
                 if (!"false".equals(lines.get(vsyncIdx).substring("enableVsync:".length()).trim())) {
@@ -1567,6 +1587,29 @@ public final class FpsBoost {
             } else {
                 lines.add("maxFps:260");
                 changed = true;
+            }
+            if (kpeClientMode) {
+                Path simMarker = Safe.resolveInside(root, "config/.kpe-simdist-v1.done");
+                if (!Files.exists(simMarker)) {
+                    if (simDistIdx >= 0) {
+                        String v = lines.get(simDistIdx).substring("simulationDistance:".length()).trim();
+                        int current;
+                        try {
+                            current = Integer.parseInt(v);
+                        } catch (NumberFormatException e) {
+                            current = -1;
+                        }
+                        if (current > 6) {
+                            lines.set(simDistIdx, "simulationDistance:6");
+                            changed = true;
+                        }
+                    } else {
+                        lines.add("simulationDistance:6");
+                        changed = true;
+                    }
+                    Files.createDirectories(simMarker.getParent());
+                    Files.writeString(simMarker, "");
+                }
             }
             if (changed) {
                 Files.createDirectories(file.getParent());
@@ -1627,6 +1670,8 @@ public final class FpsBoost {
             ensureImmediatelyFastPerfKeys(Safe.resolveInside(configDir, "immediatelyfast.json"));
             if (kpeClientMode || forceOverwrite) {
                 tuneKpeClientConfig(Safe.resolveInside(configDir, "kpeclient.json"), forceOverwrite);
+                tuneModernFixConfig(Safe.resolveInside(configDir, "modernfix-mixins.properties"), forceOverwrite);
+                tuneBadOptimizationsConfig(Safe.resolveInside(configDir, "badoptimizations.txt"), forceOverwrite);
             }
         } catch (Exception ignored) {
         }
@@ -1925,6 +1970,102 @@ public final class FpsBoost {
             }
             writeJsonIfChanged(kpeFile, root, changed);
             if (upgrade) Files.writeString(marker, "");
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * Opt-in ModernFix performance mixins that are off by default but safe for KPE Client:
+     * free Fabric mapping tables after startup, deduplicate Identifiers, accelerate item rendering,
+     * speed up tree/explosion searches, and reuse datapacks across reloads. All names were verified
+     * against both installed ModernFix builds (5.18.0 for 1.16.5 and 5.26.3 for 1.21.11).
+     * Existing user overrides (including explicit =false) are preserved unless forceOverwrite.
+     */
+    private static final List<String> MODERNFIX_PERF_MIXINS = List.of(
+            "mixin.perf.clear_fabric_mapping_tables",
+            "mixin.perf.deduplicate_location",
+            "mixin.perf.faster_item_rendering",
+            "mixin.perf.blast_search_trees",
+            "mixin.perf.reuse_datapacks"
+    );
+
+    private static void tuneModernFixConfig(Path file, boolean forceOverwrite) {
+        try {
+            List<String> lines = Files.isRegularFile(file)
+                    ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
+            Set<String> present = new HashSet<>();
+            boolean changed = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
+                int eq = trimmed.indexOf('=');
+                if (eq <= 0) continue;
+                String key = trimmed.substring(0, eq).trim();
+                if (MODERNFIX_PERF_MIXINS.contains(key)) {
+                    present.add(key);
+                    if (forceOverwrite && !"true".equalsIgnoreCase(trimmed.substring(eq + 1).trim())) {
+                        lines.set(i, key + "=true");
+                        changed = true;
+                    }
+                }
+            }
+            if (present.isEmpty() && lines.isEmpty()) {
+                lines.add("# KPE Client performance overrides");
+            }
+            for (String key : MODERNFIX_PERF_MIXINS) {
+                if (present.add(key)) {
+                    lines.add(key + "=true");
+                    changed = true;
+                }
+            }
+            if (changed) {
+                Files.createDirectories(file.getParent());
+                Files.write(file, lines, StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Raises BadOptimizations' conservative lightmap/sky-color recalculation intervals for KPE FPS. */
+    private static void tuneBadOptimizationsConfig(Path file, boolean forceOverwrite) {
+        try {
+            if (!Files.isRegularFile(file)) return;
+            Map<String, Integer> wanted = Map.of(
+                    "lightmap_time_change_needed_for_update", 160,
+                    "skycolor_time_change_needed_for_update", 10
+            );
+            List<String> lines = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+            Set<String> present = new HashSet<>();
+            boolean changed = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
+                int colon = trimmed.indexOf(':');
+                if (colon <= 0) continue;
+                String key = trimmed.substring(0, colon).trim();
+                Integer target = wanted.get(key);
+                if (target == null) continue;
+                present.add(key);
+                int current;
+                try {
+                    current = Integer.parseInt(trimmed.substring(colon + 1).trim());
+                } catch (NumberFormatException e) {
+                    current = -1;
+                }
+                if (current < target || forceOverwrite) {
+                    lines.set(i, key + ": " + target);
+                    changed = true;
+                }
+            }
+            for (var e : wanted.entrySet()) {
+                if (present.add(e.getKey())) {
+                    lines.add(e.getKey() + ": " + e.getValue());
+                    changed = true;
+                }
+            }
+            if (changed) Files.write(file, lines, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
     }
