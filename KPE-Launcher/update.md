@@ -1,5 +1,9 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.113 (2026-12-26)
+
+* **Fixed missing app icon (`icon.ico`):** Rebuilt the Windows icon with BMP images from 16 to 128 px and a PNG image at 256 px. The old file stored its 16, 32 and 48 px images as PNG.
+
 ## KPE Launcher v2.2.112 (2026-12-26)
 
 * **Fixed KPE Client Installations Missing From "My Games" (`MainController.java`):** KPE Client rows are synthesized from the mod JAR present in `.minecraft/mods/`, but the launcher deletes that JAR after the game exits (it crashes other launchers), so after a normal session the rows vanished even though KPE Client was still installed and recorded. The scan now also reads the persisted install records in `kpeclient-installations.json` (written when KPE Client is installed, cleared when it is removed), so **KPE Client 1.21.11** and **KPE Client 1.16.5** stay listed and remain launchable — clicking Play re-installs the JAR. Records for unsupported versions are ignored, and the row still disappears when the player removes KPE Client.

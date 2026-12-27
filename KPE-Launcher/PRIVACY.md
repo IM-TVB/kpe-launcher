@@ -1,6 +1,6 @@
 # Privacy Policy: KPE Launcher
 
-**Version:** 2.2.112  
+**Version:** 2.2.113  
 **Last updated:** December 23, 2026
 
 KPE Launcher is a free, open-source Minecraft launcher for Windows. We respect your privacy. This page explains what the launcher does with your data.
