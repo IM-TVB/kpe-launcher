@@ -25,7 +25,7 @@
                     <Label text="K" styleClass="header-logo-letter"/>
                 </StackPane>
                 <Label text="KPE LAUNCHER" styleClass="header-title-text"/>
-                <Label fx:id="headerVersionBadge" text="v2.2.114" styleClass="header-version-pill"/>
+                <Label fx:id="headerVersionBadge" text="v2.2.115" styleClass="header-version-pill"/>
             </HBox>
 
             <Region HBox.hgrow="ALWAYS" maxHeight="Infinity"/>
@@ -94,7 +94,7 @@
                 <padding><Insets top="10" right="10" bottom="14" left="10"/></padding>
                 <ToggleButton fx:id="navWhatsNewButton" text="What's new" styleClass="nav-item" visible="false" managed="false"/>
                 <ToggleButton fx:id="navSettingsButton" text="Settings" styleClass="nav-item"/>
-                <Label fx:id="sidebarVersionLabel" text="v2.2.114" styleClass="version-label"/>
+                <Label fx:id="sidebarVersionLabel" text="v2.2.115" styleClass="version-label"/>
             </VBox>
         </VBox>
     </left>
@@ -278,8 +278,8 @@
 
                     <!-- Launcher Updates -->
                     <VBox styleClass="card" spacing="10" minWidth="0">
-                        <Label text="Launcher Updates (v2.2.114)" styleClass="subsection-heading"/>
-                        <Label fx:id="updateStatusLabel" text="KPE Launcher v2.2.114 is installed. Running a newer Setup .exe or updating here keeps all settings, mods, and worlds." styleClass="card-hint" wrapText="true"/>
+                        <Label text="Launcher Updates (v2.2.115)" styleClass="subsection-heading"/>
+                        <Label fx:id="updateStatusLabel" text="KPE Launcher v2.2.115 is installed. Running a newer Setup .exe or updating here keeps all settings, mods, and worlds." styleClass="card-hint" wrapText="true"/>
                         <HBox spacing="8">
                             <Button fx:id="checkUpdateButton" text="Check for Updates" styleClass="btn-outline"/>
                             <Button fx:id="applyLocalUpdateButton" text="Update from Setup .exe..." styleClass="btn-outline-small"/>

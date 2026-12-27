@@ -1,11 +1,11 @@
-# Security Policy & Architecture (v2.2.114)
+# Security Policy & Architecture (v2.2.115)
 
 ## Supported Versions
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.2.114   | :white_check_mark: |
-| < 2.2.114 | :x:                |
+| 2.2.115   | :white_check_mark: |
+| < 2.2.115 | :x:                |
 
 ## Security Controls & Honest Threat Model
 

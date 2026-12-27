@@ -1138,12 +1138,12 @@ public final class FpsBoost {
             "1.16.5", new BundledKpeMod(
                     "/mods/kpeclient-1.16.5-1.2.95.jar",
                     "kpeclient-1.16.5-1.2.95.jar",
-                    "88e9b2aaf910a40fc603bb730b5d6b06cacdc3b8695c17b92fe03b9898e2089d"
+                    "44984d340e5cbe89f2de5e8bf00364e998957e131cfacbe338d46158de9fa8a4"
             ),
             "1.21.11", new BundledKpeMod(
                     "/mods/kpeclient-1.21.11-1.2.98.jar",
                     "kpeclient-1.21.11-1.2.98.jar",
-                    "a4e6e6d8c17fdecf7449612adc3654185d40a0a4072600573077d76eeec32536"
+                    "7821d0d45accbfff36bcde6ccc1cecda8f7547571befdf49963056511689fedd"
             )
     );
 

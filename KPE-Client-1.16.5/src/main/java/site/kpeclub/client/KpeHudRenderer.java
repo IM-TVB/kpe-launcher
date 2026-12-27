@@ -79,6 +79,9 @@ public final class KpeHudRenderer {
     private static int cachedCircleR = -1;
     private static int[] cachedCircleDx = null;
     private static int[] cachedCircleDy = null;
+    // Cached font.width() per HUD pill: avoids re-measuring unchanged text every frame at high FPS.
+    private static final String[] PILL_WIDTH_TEXT = new String[WIDGET_COUNT];
+    private static final int[] PILL_WIDTH = new int[WIDGET_COUNT];
 
     private static String formatTenths(int tenths) {
         int whole = tenths / 10;
@@ -142,7 +145,15 @@ public final class KpeHudRenderer {
     private static void renderPill(PoseStack matrices, Font font, int idx, String text, int cfgX, int cfgY,
                                    int sw, int sh, int accentColor, boolean previewOutline, int outlineColor) {
         int padX = 6, padY = 4;
-        int boxW = font.width(text) + padX * 2;
+        int textW;
+        if (text.equals(PILL_WIDTH_TEXT[idx])) {
+            textW = PILL_WIDTH[idx];
+        } else {
+            textW = font.width(text);
+            PILL_WIDTH_TEXT[idx] = text;
+            PILL_WIDTH[idx] = textW;
+        }
+        int boxW = textW + padX * 2;
         int boxH = 17;
         int x = Math.max(0, Math.min(Math.max(0, sw - boxW), cfgX));
         int y = Math.max(0, Math.min(Math.max(0, sh - boxH), cfgY));

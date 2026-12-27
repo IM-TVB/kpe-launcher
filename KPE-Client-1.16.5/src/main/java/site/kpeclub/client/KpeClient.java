@@ -256,6 +256,9 @@ public class KpeClient implements ClientModInitializer {
     }
 
     private static void applyVideoSettings(net.minecraft.client.Minecraft client) {
+        // The option ledger re-checks ~10 video options every client tick; 10 Hz still enforces
+        // player overrides within 100 ms while halving main-thread option reads at 20 TPS.
+        if ((clientTickId & 1) != 0) return;
         net.minecraft.client.Options o = client.options;
         boolean boost = config.fpsBoost;
         fpsBoostApplied = boost;

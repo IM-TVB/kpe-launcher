@@ -1,5 +1,14 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.115 (2026-12-27)
+
+* **Optimized KPE Client Mods (1.16.5 & 1.21.11):** Rebuilt both bundled KPE Client Fabric mods with hot-path optimizations for smoother gameplay, especially on low-core CPUs and high FPS:
+  * `EntityTickCullMixin` — player position, active state, Smart Zoom, and performance tier are now resolved once per client tick instead of once per entity, and squared distance uses direct coordinate deltas.
+  * `NameTagCullMixin` — config, zoom, tier, local player, and crosshair target are cached once per frame, with direct squared distance instead of `entity.distanceToSqr()`.
+  * `KpeHudRenderer` — per-widget `font.width()` measurement cache avoids re-measuring unchanged HUD text every frame.
+  * `KpeClient` — `applyVideoSettings()` now runs at 10 Hz instead of every client tick, halving main-thread option reads while still applying player overrides within 100 ms.
+  * Bundled JAR checksums were updated so existing KPE Client installations are automatically upgraded on the next launch.
+
 ## KPE Launcher v2.2.114 (2026-12-27)
 
 * **More KPE Client FPS (`FpsBoost.java`, `GameLauncher.java`):** Enables five safe opt-in ModernFix performance mixins (`clear_fabric_mapping_tables`, `deduplicate_location`, `faster_item_rendering`, `blast_search_trees`, `reuse_datapacks`) and raises BadOptimizations' lightmap/sky-color recalculation intervals (80 → 160 ticks, 3 → 10 ticks) while preserving any higher user values or explicit overrides. Caps `simulationDistance` at 6 once on KPE Client launch (one-time marker, so raising it later in-game is respected; multiplayer servers still control their own simulation distance). Adds `clumps` (XP orb merging) to the FPS mod stack and keeps JIT hotness counters from decaying (`-XX:+UnlockDiagnosticVMOptions -XX:-UseCounterDecay`).
