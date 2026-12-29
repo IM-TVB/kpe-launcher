@@ -85,6 +85,7 @@ public class KpeClient implements ClientModInitializer {
             com.mojang.blaze3d.platform.Window w = mc.getWindow();
             return new int[] { w.getX(), w.getY(), w.getWidth(), w.getHeight() };
         });
+        KpeRecorder.setFpsProvider(() -> smoothedFps);
         Runtime.getRuntime().addShutdownHook(new Thread(KpeRecorder::shutdownHook, "kpe-recorder-shutdown"));
         config = KpeConfig.load();
         if (config.toggleSprint) {
@@ -117,6 +118,10 @@ public class KpeClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             clientTickId++;
             updateAdaptivePerfTier(client);
+            if (config != null && client.options != null && client.options.forceUnicodeFont().get() != config.unicodeFont) {
+                client.options.forceUnicodeFont().set(config.unicodeFont);
+                client.options.save();
+            }
             KpeCapeManager.tick(client);
             if (openMenuKey.consumeClick()) {
                 client.setScreen(new KpeSettingsScreen(client.screen));

@@ -22,11 +22,11 @@ import java.util.function.Consumer;
  *
  * Expected JSON format at UPDATE_MANIFEST_URL (https://kpeclub.site/launcher/version.json):
  * {
- *   "version": "2.2.119",
- *   "url64": "https://kpeclub.site/launcher/KPE-Launcher-Setup-2.2.119-x64.exe",
+ *   "version": "2.2.120",
+ *   "url64": "https://kpeclub.site/launcher/KPE-Launcher-Setup-2.2.120-x64.exe",
  *   "sha256_64": "<64-char-hex-sha256>",
  *   "size64": 45000000,
- *   "url32": "https://kpeclub.site/launcher/KPE-Launcher-Setup-2.2.119-x86.exe",
+ *   "url32": "https://kpeclub.site/launcher/KPE-Launcher-Setup-2.2.120-x86.exe",
  *   "sha256_32": "<64-char-hex-sha256>",
  *   "size32": 42000000,
  *   "notes": "Bug fixes and performance improvements."
@@ -34,7 +34,7 @@ import java.util.function.Consumer;
  */
 public final class LauncherUpdater {
 
-    public static final String CURRENT_VERSION = "2.2.119";
+    public static final String CURRENT_VERSION = "2.2.120";
     public static final String UPDATE_MANIFEST_URL = site.kpeclub.launcher.util.AppConfig.UPDATE_MANIFEST_URL;
 
     public record UpdateInfo(String version, String downloadUrl, String sha256, long size, String notes) {}

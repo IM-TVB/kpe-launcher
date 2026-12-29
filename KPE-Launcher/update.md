@@ -1,5 +1,16 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.120 (2026-12-29)
+
+* **Unicode Font is now OFF by default (opt-in toggle):** the launcher no longer forces `forceUnicodeFont:true` on 1.16.5 launch, and the bundled mod no longer forces it on options load. Text now uses the crisp default font by default, both at game launch and after joining a server. Players who need Khmer/Unicode hologram text can switch it on in **KPE Client Settings → VIS → Unicode Font** (saved to `kpeclient.json`, enforced on every tick and persisted to `options.txt`).
+* **Recording performance optimized (`KpeRecorder`):**
+  * Lower default capture profile: **24 fps**, **1280×720** max output (downscaled by ffmpeg with bilinear), **CRF 24**, and ffmpeg limited to **2 encoder threads** so Minecraft keeps the CPU cores.
+  * **Adaptive profile** (on by default): when in-game FPS is already low, recording automatically downgrades — `< 25 FPS` → 15 fps, 854×480, CRF 28, 1 thread; `< 45 FPS` → 20 fps, 1280×720, 2 threads; otherwise 24 fps, 1280×720.
+  * New `config/kpeclient-record.properties` keys: `maxWidth`, `threads`, `adaptive` (alongside `fps`, `crf`, `maxMinutes`, `showIndicator`, `ffmpegPath`).
+  * Pure-Java AVI fallback now also caps at 960×540 / 15 fps max and follows the adaptive profile.
+  * Status/start chat messages now show the active profile (e.g. `Recording MP4 (24fps 1280x720)`).
+* Bundled mod checksums updated: 1.16.5 v1.2.99, 1.21.11 v1.2.100 — existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.119 (2026-12-29)
 
 * **Built-in Video Recording for KPE Client (1.16.5 & 1.21.11):** record gameplay clips directly from the client — no OBS or external recorder setup needed.

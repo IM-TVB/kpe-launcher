@@ -103,6 +103,14 @@ public class KpeSettingsScreen extends Screen {
         modules.add(new ModuleDef("VIS", "clear_lava", "Clear Lava", () -> KpeClient.config.clearLava, v -> KpeClient.config.clearLava = v));
         modules.add(new ModuleDef("VIS", "motion_blur", "Motion Blur", () -> KpeClient.config.motionBlur, v -> KpeClient.config.motionBlur = v));
         modules.add(new ModuleDef("VIS", "zoom", "Zoom", () -> KpeClient.config.zoomEnabled, v -> KpeClient.config.zoomEnabled = v));
+        modules.add(new ModuleDef("VIS", "unicode_font", "Unicode Font", () -> KpeClient.config.unicodeFont, v -> {
+            KpeClient.config.unicodeFont = v;
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null) {
+                mc.options.forceUnicodeFont().set(v);
+                mc.options.save();
+            }
+        }));
         modules.add(new ModuleDef("VIS", "items_2d", "2D / 3D Items", () -> KpeClient.config.items2D, v -> KpeClient.config.items2D = v));
         modules.add(new ModuleDef("VIS", "item_physics", "Item Physics", () -> KpeClient.config.itemPhysics, v -> KpeClient.config.itemPhysics = v));
         modules.add(new ModuleDef("VIS", "block_outline", "Block Outline", () -> KpeClient.config.customBlockOutline, v -> KpeClient.config.customBlockOutline = v));

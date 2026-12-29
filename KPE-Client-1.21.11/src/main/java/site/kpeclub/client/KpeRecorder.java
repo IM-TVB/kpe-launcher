@@ -42,8 +42,11 @@ public final class KpeRecorder {
     private static volatile String mode = "";
     private static volatile String lastMessage = "";
 
-    private static int fps = 30;
-    private static int crf = 23;
+    private static int fps = 24;
+    private static int crf = 24;
+    private static int maxWidth = 1280;
+    private static int threads = 2;
+    private static boolean adaptive = true;
     private static int maxMinutes = 30;
     private static boolean showIndicator = true;
     private static String customFfmpeg = "";
@@ -54,6 +57,8 @@ public final class KpeRecorder {
     private static volatile boolean stopRequested = false;
     private static AviWriter aviWriter = null;
     private static RectProvider rectProvider = null;
+    private static java.util.function.IntSupplier fpsProvider = null;
+    private static String activeProfile = "";
 
     /** Supplies {x, y, width, height} of the game client area in screen pixels. */
     public interface RectProvider {
@@ -63,6 +68,9 @@ public final class KpeRecorder {
     private KpeRecorder() {}
 
     public static void setRectProvider(RectProvider provider) { rectProvider = provider; }
+
+    /** Supplies the current in-game FPS so recording can downgrade its profile under load. */
+    public static void setFpsProvider(java.util.function.IntSupplier provider) { fpsProvider = provider; }
 
     /** Loads persistent recording settings from config/kpeclient-record.properties. */
     public static void loadConfig(Path gameDir) {
@@ -75,8 +83,11 @@ public final class KpeRecorder {
                 InputStream in = Files.newInputStream(cfg);
                 try { p.load(in); } finally { in.close(); }
             }
-            fps = clampInt(parseInt(p.getProperty("fps"), 30), 5, 60);
-            crf = clampInt(parseInt(p.getProperty("crf"), 23), 12, 35);
+            fps = clampInt(parseInt(p.getProperty("fps"), 24), 5, 60);
+            crf = clampInt(parseInt(p.getProperty("crf"), 24), 12, 35);
+            maxWidth = clampInt(parseInt(p.getProperty("maxWidth"), 1280), 320, 3840);
+            threads = clampInt(parseInt(p.getProperty("threads"), 2), 1, 8);
+            adaptive = !"false".equalsIgnoreCase(p.getProperty("adaptive", "true").trim());
             maxMinutes = clampInt(parseInt(p.getProperty("maxMinutes"), 30), 1, 180);
             showIndicator = !"false".equalsIgnoreCase(p.getProperty("showIndicator", "true").trim());
             customFfmpeg = p.getProperty("ffmpegPath", "").trim();
@@ -84,8 +95,11 @@ public final class KpeRecorder {
                 Files.createDirectories(cfg.getParent());
                 StringBuilder sb = new StringBuilder();
                 sb.append("# KPE Client video recorder settings\n");
-                sb.append("fps=").append(fps).append("\n");
+                sb.append("fps=").append(fps).append(" # capture framerate (lower = less CPU)\n");
                 sb.append("crf=").append(crf).append(" # lower = better quality, larger file (ffmpeg MP4)\n");
+                sb.append("maxWidth=").append(maxWidth).append(" # output width cap (16:9, downscaled by ffmpeg)\n");
+                sb.append("threads=").append(threads).append(" # ffmpeg encoder threads (keep low so game keeps FPS)\n");
+                sb.append("adaptive=").append(adaptive).append(" # downgrade fps/resolution automatically when game FPS drops\n");
                 sb.append("maxMinutes=").append(maxMinutes).append("\n");
                 sb.append("showIndicator=").append(showIndicator).append("\n");
                 sb.append("ffmpegPath= # optional full path to ffmpeg.exe\n");
@@ -102,6 +116,7 @@ public final class KpeRecorder {
     public static String getMode() { return mode; }
     public static String getLastMessage() { return lastMessage; }
     public static int getFps() { return fps; }
+    public static String getActiveProfile() { return activeProfile; }
     public static Path getVideosDir() { return videosDir != null ? videosDir : Paths.get("videos"); }
 
     public static long getElapsedMillis() {
@@ -141,9 +156,29 @@ public final class KpeRecorder {
             String ffmpeg = findFfmpeg();
             stopRequested = false;
 
+            // Adaptive profile: if the game is already struggling, record fewer pixels/frames
+            // and give Minecraft the CPU cores so recording does not make the game stutter.
+            int gameFps = fpsProvider != null ? fpsProvider.getAsInt() : 60;
+            int effFps = fps, effMaxWidth = maxWidth, effCrf = crf, effThreads = threads;
+            if (adaptive && gameFps > 0) {
+                if (gameFps < 25) {
+                    effFps = Math.min(effFps, 15);
+                    effMaxWidth = Math.min(effMaxWidth, 854);
+                    effCrf = Math.max(effCrf, 28);
+                    effThreads = 1;
+                } else if (gameFps < 45) {
+                    effFps = Math.min(effFps, 20);
+                    effMaxWidth = Math.min(effMaxWidth, 1280);
+                    effThreads = Math.min(effThreads, 2);
+                }
+            }
+            int[] size = fitSize(width, height, effMaxWidth, 720);
+            activeProfile = effFps + "fps " + size[0] + "x" + size[1];
+
             if (ffmpeg != null) {
                 File out = dir.resolve("kpe-" + stamp + ".mp4").toFile();
-                ProcessBuilder pb = buildFfmpegCommand(ffmpeg, x, y, width, height, fps, crf, out);
+                ProcessBuilder pb = buildFfmpegCommand(ffmpeg, x, y, width, height,
+                        effFps, effCrf, effThreads, size[0], size[1], out);
                 process = pb.start();
                 final Process p = process;
                 final OutputStream stdin = p.getOutputStream();
@@ -163,14 +198,15 @@ public final class KpeRecorder {
                 mode = "MP4 (ffmpeg)";
                 recording = true;
                 startedAt = System.currentTimeMillis();
-                lastMessage = "Recording MP4 at " + fps + " fps -> " + outputPath;
+                lastMessage = "Recording MP4 (" + activeProfile + ") -> " + outputPath;
                 return lastMessage;
             }
 
             // Pure-Java MJPEG AVI fallback (no ffmpeg required).
             File out = dir.resolve("kpe-" + stamp + ".avi").toFile();
-            int aviFps = Math.min(fps, 15);
-            int[] scaled = fitSize(width, height, 1280, 720);
+            int aviFps = Math.min(effFps, 15);
+            int[] scaled = fitSize(width, height, Math.min(effMaxWidth, 960), 540);
+            activeProfile = aviFps + "fps " + scaled[0] + "x" + scaled[1];
             Rectangle rect = new Rectangle(x, y, scaled[0], scaled[1]);
             final Robot robot = new Robot();
             final AviWriter writer = new AviWriter(out, scaled[0], scaled[1], aviFps);
@@ -205,7 +241,7 @@ public final class KpeRecorder {
             mode = "AVI (MJPEG, no ffmpeg)";
             recording = true;
             startedAt = System.currentTimeMillis();
-            lastMessage = "Recording AVI at " + aviFps + " fps -> " + outputPath;
+            lastMessage = "Recording AVI (" + activeProfile + ") -> " + outputPath;
             return lastMessage;
         } catch (Throwable t) {
             recording = false;
@@ -247,6 +283,7 @@ public final class KpeRecorder {
             recording = false;
             startedAt = 0L;
             mode = "";
+            activeProfile = "";
             cleanupQuietly();
             lastMessage = ok ? ("Saved " + formatSize(size) + " -> " + path) : ("Recording ended but file is empty: " + path);
         }
@@ -288,8 +325,9 @@ public final class KpeRecorder {
         }
         if ("status".equals(cmd)) {
             lastMessage = recording
-                    ? ("Recording " + formatElapsed(getElapsedMillis()) + " [" + mode + "] -> " + outputPath)
-                    : ("Not recording. F9 or /kpe-record start | fps=" + fps + " | folder=" + getVideosDir());
+                    ? ("Recording " + formatElapsed(getElapsedMillis()) + " [" + mode + " " + activeProfile + "] -> " + outputPath)
+                    : ("Not recording. F9 or /kpe-record start | fps=" + fps + " maxWidth=" + maxWidth
+                        + " adaptive=" + adaptive + " | folder=" + getVideosDir());
             return true;
         }
         if ("help".equals(cmd) || "?".equals(cmd)) {
@@ -353,7 +391,7 @@ public final class KpeRecorder {
     }
 
     static ProcessBuilder buildFfmpegCommand(String ffmpeg, int x, int y, int width, int height,
-                                             int fps, int crf, File out) {
+                                             int fps, int crf, int threads, int outW, int outH, File out) {
         List<String> cmd = new ArrayList<String>();
         cmd.add(ffmpeg);
         cmd.add("-y");
@@ -374,10 +412,16 @@ public final class KpeRecorder {
         cmd.add(width + "x" + height);
         cmd.add("-i");
         cmd.add("desktop");
+        if (outW != width || outH != height) {
+            cmd.add("-vf");
+            cmd.add("scale=" + outW + ":" + outH + ":flags=bilinear");
+        }
         cmd.add("-c:v");
         cmd.add("libx264");
         cmd.add("-preset");
         cmd.add("ultrafast");
+        cmd.add("-threads");
+        cmd.add(String.valueOf(threads));
         cmd.add("-crf");
         cmd.add(String.valueOf(crf));
         cmd.add("-pix_fmt");

@@ -66,6 +66,7 @@ public class KpeConfig {
     public boolean showBlockInfo = false;
     public boolean tntCountdown = false;
     public boolean zoomEnabled = true;
+    public boolean unicodeFont = false; // OFF by default; enable in KPE settings for Khmer/Unicode hologram text
     public double zoomFactor = 0.25;
     public boolean smartZoom = true;
     public float motionBlurAmount = 0.65f;
@@ -204,6 +205,7 @@ public class KpeConfig {
             this.clearLava = false;
             this.motionBlur = false;
             this.zoomEnabled = true;
+            this.unicodeFont = false;
             this.items2D = false;
             this.itemPhysics = false;
             this.customBlockOutline = false;
@@ -240,6 +242,7 @@ public class KpeConfig {
             this.clearLava = false;
             this.motionBlur = false;
             this.zoomEnabled = true;
+            this.unicodeFont = false;
             this.items2D = false;
             this.itemPhysics = false;
             this.customBlockOutline = false;
@@ -279,6 +282,7 @@ public class KpeConfig {
             this.clearLava = false;
             this.motionBlur = false;
             this.zoomEnabled = true;
+            this.unicodeFont = false;
             this.items2D = false;
             this.itemPhysics = false;
             this.customBlockOutline = false;

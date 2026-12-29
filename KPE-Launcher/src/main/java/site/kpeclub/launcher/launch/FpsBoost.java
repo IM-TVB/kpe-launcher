@@ -1136,14 +1136,14 @@ public final class FpsBoost {
     /** Bundled KPE Client mod JARs indexed by exact Minecraft version. */
     private static final Map<String, BundledKpeMod> BUNDLED_KPE_CLIENT_MODS = Map.of(
             "1.16.5", new BundledKpeMod(
-                    "/mods/kpeclient-1.16.5-1.2.98.jar",
-                    "kpeclient-1.16.5-1.2.98.jar",
-                    "8c359818a4cc8d65e78612e79592b359ddb69c31fd539e4f9d0c2c74c6ad31e6"
+                    "/mods/kpeclient-1.16.5-1.2.99.jar",
+                    "kpeclient-1.16.5-1.2.99.jar",
+                    "e8b7ccbff2c10c254e16dbe34e1595e6dbb0efb46e5c959da5c64034d6baedae"
             ),
             "1.21.11", new BundledKpeMod(
-                    "/mods/kpeclient-1.21.11-1.2.99.jar",
-                    "kpeclient-1.21.11-1.2.99.jar",
-                    "19aa7c696fa1f11b953ccbabc8e694f95cb4fcbc51f6b9fdfafc71056aa9f956"
+                    "/mods/kpeclient-1.21.11-1.2.100.jar",
+                    "kpeclient-1.21.11-1.2.100.jar",
+                    "0e693fca384dcbce2682ebd787e12b7ca2ee36c6b289f419490850f3279813c5"
             )
     );
 
@@ -1610,47 +1610,6 @@ public final class FpsBoost {
                     Files.createDirectories(simMarker.getParent());
                     Files.writeString(simMarker, "");
                 }
-            }
-            if (changed) {
-                Files.createDirectories(file.getParent());
-                Files.write(file, lines, StandardCharsets.UTF_8);
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
-    /**
-     * Ensures the legacy Unicode glyph font is enabled in 1.16.5's options.txt so Khmer/Unicode
-     * hologram text from modern servers renders properly instead of "????". Newer Minecraft
-     * versions load Unicode glyphs automatically.
-     *
-     * <p>Re-applied on every 1.16.5 KPE Client launch (not once): another game session that is
-     * still open or exits a moment after the write re-saves its own options.txt with
-     * {@code forceUnicodeFont:false}, so a one-shot marker would leave the value stale. The
-     * bundled 1.16.5 mod additionally enforces the option in-game, which closes the race fully.
-     */
-    public static void enableUnicodeFont(Path gameDir) {
-        try {
-            Path root = gameDir != null ? gameDir : LauncherConfig.GAME_DIR;
-            Path file = Safe.resolveInside(root, "options.txt");
-            List<String> lines = Files.isRegularFile(file)
-                    ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
-            int idx = -1;
-            for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).startsWith("forceUnicodeFont:")) {
-                    idx = i;
-                    break;
-                }
-            }
-            boolean changed = false;
-            if (idx >= 0) {
-                if (!"true".equals(lines.get(idx).substring("forceUnicodeFont:".length()).trim())) {
-                    lines.set(idx, "forceUnicodeFont:true");
-                    changed = true;
-                }
-            } else {
-                lines.add("forceUnicodeFont:true");
-                changed = true;
             }
             if (changed) {
                 Files.createDirectories(file.getParent());
