@@ -38,7 +38,8 @@
     "SkyCullMixin",
     "FarFogMixin",
     "SoundCullMixin",
-    "ClientRecordCommandMixin"
+    "ClientRecordCommandMixin",
+    "IdleFpsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

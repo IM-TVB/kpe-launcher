@@ -87,6 +87,7 @@ public class KpeConfig {
     public boolean fpsBoostNoEntityShadows = true;
     public boolean fpsBoostBiomeBlend = true;
     public boolean fpsBoostIdleCap = true;
+    public int idleFpsCap = 15; // FPS limit applied only while the Minecraft window is unfocused
     public boolean fpsBoostDynamicRd = true;
     public boolean fpsBoostSmartAnim = true;
     public boolean fpsBoostNoWeather = true;
@@ -343,6 +344,7 @@ public class KpeConfig {
         this.fpsBoostNoEntityShadows = o.fpsBoostNoEntityShadows;
         this.fpsBoostBiomeBlend = o.fpsBoostBiomeBlend;
         this.fpsBoostIdleCap = o.fpsBoostIdleCap;
+        this.idleFpsCap = o.idleFpsCap;
         this.fpsBoostDynamicRd = o.fpsBoostDynamicRd;
         this.fpsBoostSmartAnim = o.fpsBoostSmartAnim;
         this.fpsBoostNoWeather = o.fpsBoostNoWeather;

@@ -291,6 +291,22 @@ public class KpeClient implements ClientModInitializer {
         return (getRenderScale() < 0.99f && realFramebufferH > 0) ? realFramebufferH : fallback;
     }
 
+    /**
+     * Clamps the frame limiter while the Minecraft window is not focused so the game stops
+     * starving the CPU/GPU of other apps (browser, Discord, ...). Returns {@code limit} unchanged
+     * while focused or when the idle cap is disabled.
+     */
+    public static int clampFpsLimit(int limit) {
+        KpeConfig cfg = config;
+        if (cfg == null || !cfg.fpsBoost || !cfg.fpsBoostIdleCap || limit <= 0) return limit;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc == null || mc.isWindowActive()) return limit;
+        int cap = cfg.idleFpsCap;
+        if (cap < 1) cap = 15;
+        if (cap > 60) cap = 60;
+        return Math.min(limit, cap);
+    }
+
     private static void applyVideoSettings(net.minecraft.client.Minecraft client) {
         // The option ledger re-checks ~10 video options every client tick; 10 Hz still enforces
         // player overrides within 100 ms while halving main-thread option reads at 20 TPS.
@@ -321,10 +337,14 @@ public class KpeClient implements ClientModInitializer {
         videoLedger.apply("entityDistance", boost ? Float.valueOf(wantedEntity) : null,
                 () -> o.entityDistanceScaling, v -> o.entityDistanceScaling = v, Float::valueOf);
 
-        int ownFps = videoLedger.original("framerateLimit", o.framerateLimit, Integer::valueOf);
-        boolean idle = boost && config.fpsBoostIdleCap && !client.isWindowActive();
-        videoLedger.apply("framerateLimit", idle ? Integer.valueOf(Math.min(20, ownFps)) : null,
-                () -> o.framerateLimit, v -> o.framerateLimit = v, Integer::valueOf);
+        // Idle FPS cap: never rewrite the player's maxFps option. IdleFpsMixin clamps the real frame
+        // limiter (Minecraft.getFramerateLimit) while the window is unfocused. Here we only restore
+        // a framerateLimit an older build left overridden in the backup ledger.
+        if (videoLedger.apply("framerateLimit", null,
+                () -> o.framerateLimit, v -> o.framerateLimit = v, Integer::valueOf)
+                && client.getWindow() != null) {
+            client.getWindow().setFramerateLimit(o.framerateLimit);
+        }
 
         if (videoLedger.changedByPlayer("renderDistance", o.renderDistance)) rdReduction = 0;
         int ownRd = videoLedger.original("renderDistance", o.renderDistance, Integer::valueOf);

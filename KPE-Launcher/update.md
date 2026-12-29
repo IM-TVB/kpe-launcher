@@ -1,5 +1,14 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.121 (2026-12-29)
+
+* **Fixed: a player-chosen max FPS (e.g. 30) no longer resets to "Unlimited" on launch:** `FpsBoost.applyFpsOptions` used to rewrite `options.txt` `maxFps` to `260` on every launch whenever the value was below 260, so a 30 FPS cap set in Video Settings became Unlimited again on the next start. An existing `maxFps` is now always preserved; the launcher only adds `maxFps:260` when the key is missing. "Low graphics" preset likewise no longer overwrites an existing FPS cap.
+* **Fixed: Minecraft no longer eats the whole PC when it is not the focused window (idle FPS cap actually works now):**
+  * The old idle cap only wrote `options.framerateLimit`, which in 1.16.5 never reached the real frame limiter (`Window.framerateLimit`), so an unfocused game kept rendering at Unlimited FPS and starved the CPU/GPU from Chrome and other apps. In 1.21.11 the same code rewrote the player's saved `maxFps` option.
+  * New `IdleFpsMixin` clamps the real frame limiter (`Minecraft.getFramerateLimit` on 1.16.5, `FramerateLimitTracker.getFramerateLimit` on 1.21.11) to the idle cap whenever `Minecraft.isWindowActive()` is false — focused FPS is untouched and the player's `maxFps` is never modified.
+  * New config `idleFpsCap` (default **15 FPS**, slider **Idle FPS** 5–60 in **FPS Boost** settings, next to "Idle FPS Cap"). Any leftover `framerateLimit` override from older builds is restored from the backup ledger on first launch.
+* Bundled mod checksums updated: 1.16.5 v1.2.100, 1.21.11 v1.2.101 — existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.120 (2026-12-29)
 
 * **Unicode Font is now OFF by default (opt-in toggle):** the launcher no longer forces `forceUnicodeFont:true` on 1.16.5 launch, and the bundled mod no longer forces it on options load. Text now uses the crisp default font by default, both at game launch and after joining a server. Players who need Khmer/Unicode hologram text can switch it on in **KPE Client Settings → VIS → Unicode Font** (saved to `kpeclient.json`, enforced on every tick and persisted to `options.txt`).

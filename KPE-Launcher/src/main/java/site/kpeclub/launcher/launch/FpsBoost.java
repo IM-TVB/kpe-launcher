@@ -1136,14 +1136,14 @@ public final class FpsBoost {
     /** Bundled KPE Client mod JARs indexed by exact Minecraft version. */
     private static final Map<String, BundledKpeMod> BUNDLED_KPE_CLIENT_MODS = Map.of(
             "1.16.5", new BundledKpeMod(
-                    "/mods/kpeclient-1.16.5-1.2.99.jar",
-                    "kpeclient-1.16.5-1.2.99.jar",
-                    "e8b7ccbff2c10c254e16dbe34e1595e6dbb0efb46e5c959da5c64034d6baedae"
+                    "/mods/kpeclient-1.16.5-1.2.100.jar",
+                    "kpeclient-1.16.5-1.2.100.jar",
+                    "c33b5276e9f93398e27b64cc3966bb8405bb9257eaab3b321f2c6e4f8a8a68cf"
             ),
             "1.21.11", new BundledKpeMod(
-                    "/mods/kpeclient-1.21.11-1.2.100.jar",
-                    "kpeclient-1.21.11-1.2.100.jar",
-                    "0e693fca384dcbce2682ebd787e12b7ca2ee36c6b289f419490850f3279813c5"
+                    "/mods/kpeclient-1.21.11-1.2.101.jar",
+                    "kpeclient-1.21.11-1.2.101.jar",
+                    "d2c65f63569e67e795887ae7d6bb63cfe29eb4c73cd005a4e19f52951b4beb98"
             )
     );
 
@@ -1532,18 +1532,20 @@ public final class FpsBoost {
     private static final com.google.gson.Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().create();
 
     /**
-     * Unlocks the frame-rate cap in options.txt so FPS Boost / KPE Client can actually reach high
-     * FPS. VSync and a 60 FPS cap are Minecraft defaults and silently throttle every other boost.
-     * Preserves a higher maxFps the player set themselves; writes only when something changes.
+     * Turns VSync off in options.txt so FPS Boost / KPE Client can reach high FPS, and adds an
+     * unlimited maxFps only when the option is missing. An existing maxFps is always preserved:
+     * it is the player's own choice (e.g. 30 FPS) and must never be reset to unlimited.
+     * Writes only when something changes.
      */
     public static void applyFpsOptions(Path gameDir) {
         applyFpsOptions(gameDir, false);
     }
 
     /**
-     * Unlocks the frame-rate cap in options.txt so FPS Boost / KPE Client can actually reach high
-     * FPS. VSync and a 60 FPS cap are Minecraft defaults and silently throttle every other boost.
-     * Preserves a higher maxFps the player set themselves; writes only when something changes.
+     * Turns VSync off in options.txt so FPS Boost / KPE Client can reach high FPS, and adds an
+     * unlimited maxFps only when the option is missing. An existing maxFps is always preserved:
+     * it is the player's own choice (e.g. 30 FPS) and must never be reset to unlimited.
+     * Writes only when something changes.
      *
      * In KPE Client mode, also caps simulationDistance at 6 once (one-time marker so a player who
      * raises it later in-game is not fought on every launch). Simulation distance controls how far
@@ -1572,19 +1574,7 @@ public final class FpsBoost {
                 lines.add("enableVsync:false");
                 changed = true;
             }
-            if (maxFpsIdx >= 0) {
-                String v = lines.get(maxFpsIdx).substring("maxFps:".length()).trim();
-                int current;
-                try {
-                    current = Integer.parseInt(v);
-                } catch (NumberFormatException e) {
-                    current = -1;
-                }
-                if (current < 260) {
-                    lines.set(maxFpsIdx, "maxFps:260");
-                    changed = true;
-                }
-            } else {
+            if (maxFpsIdx < 0) {
                 lines.add("maxFps:260");
                 changed = true;
             }
@@ -2094,7 +2084,7 @@ public final class FpsBoost {
         wanted.put("entityShadows", "false");
         wanted.put("entityDistanceScaling", "0.5");
         wanted.put("enableVsync", "false");
-        wanted.put("maxFps", "260");            // unlimited
+        // maxFps is intentionally not forced here: an existing value is the player's own cap.
         wanted.put("biomeBlendRadius", "0");
         wanted.put("mipmapLevels", "0");
         wanted.put("screenEffectScale", "0.0");
@@ -2124,6 +2114,9 @@ public final class FpsBoost {
         }
         for (var e : wanted.entrySet()) {
             if (!done.contains(e.getKey())) lines.add(e.getKey() + ":" + e.getValue());
+        }
+        if (lines.stream().noneMatch(l -> l.startsWith("maxFps:"))) {
+            lines.add("maxFps:260"); // unlimited, only when the player never set a cap
         }
         Files.createDirectories(file.getParent());
         Files.write(file, lines);

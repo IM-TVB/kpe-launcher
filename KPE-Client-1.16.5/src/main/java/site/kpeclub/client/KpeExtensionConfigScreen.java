@@ -62,6 +62,9 @@ public class KpeExtensionConfigScreen extends Screen {
             rows.add(RowItem.toggle("No Shadows", () -> c.fpsBoostNoEntityShadows, v -> { c.fpsBoostNoEntityShadows = v; c.save(); }));
             rows.add(RowItem.toggle("Low Biome Blend", () -> c.fpsBoostBiomeBlend, v -> { c.fpsBoostBiomeBlend = v; c.save(); }));
             rows.add(RowItem.toggle("Idle FPS Cap", () -> c.fpsBoostIdleCap, v -> { c.fpsBoostIdleCap = v; c.save(); }));
+            rows.add(RowItem.slider("Idle FPS", 5.0, 60.0, 1.0, () -> c.idleFpsCap,
+                    v -> { c.idleFpsCap = (int) Math.round(v); c.save(); },
+                    () -> c.idleFpsCap + " fps"));
             rows.add(RowItem.toggle("Smart Anims", () -> c.fpsBoostSmartAnim, v -> { c.fpsBoostSmartAnim = v; c.save(); }));
             rows.add(RowItem.toggle("No Weather", () -> c.fpsBoostNoWeather, v -> { c.fpsBoostNoWeather = v; c.save(); }));
             rows.add(RowItem.toggle("Fast Lighting", () -> c.fpsBoostFastLight, v -> { c.fpsBoostFastLight = v; c.save(); }));

@@ -243,6 +243,22 @@ public class KpeClient implements ClientModInitializer {
         return (getRenderScale() < 0.99f && realFramebufferH > 0) ? realFramebufferH : fallback;
     }
 
+    /**
+     * Clamps the frame limiter while the Minecraft window is not focused so the game stops
+     * starving the CPU/GPU of other apps (browser, Discord, ...). Returns {@code limit} unchanged
+     * while focused or when the idle cap is disabled.
+     */
+    public static int clampFpsLimit(int limit) {
+        KpeConfig cfg = config;
+        if (cfg == null || !cfg.fpsBoost || !cfg.fpsBoostIdleCap || limit <= 0) return limit;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc == null || mc.isWindowActive()) return limit;
+        int cap = cfg.idleFpsCap;
+        if (cap < 1) cap = 15;
+        if (cap > 60) cap = 60;
+        return Math.min(limit, cap);
+    }
+
     /** Fullbright's own effect is ambient with no particles and no icon. */
     private static boolean isFullbrightEffect(MobEffectInstance effect) {
         return effect.isAmbient() && !effect.isVisible() && !effect.showIcon();
@@ -286,10 +302,13 @@ public class KpeClient implements ClientModInitializer {
         videoLedger.apply("entityDistance", boost ? Double.valueOf(wantedEntity) : null,
                 o.entityDistanceScaling()::get, o.entityDistanceScaling()::set, Double::valueOf);
 
-        int ownFps = videoLedger.original("framerateLimit", o.framerateLimit().get(), Integer::valueOf);
-        boolean idle = boost && config.fpsBoostIdleCap && !client.isWindowActive();
-        videoLedger.apply("framerateLimit", idle ? Integer.valueOf(Math.min(20, ownFps)) : null,
-                o.framerateLimit()::get, o.framerateLimit()::set, Integer::valueOf);
+        // Idle FPS cap: never rewrite the player's maxFps option. IdleFpsMixin clamps the real frame
+        // limiter (FramerateLimitTracker.getFramerateLimit) while the window is unfocused. Here we
+        // only restore a framerateLimit an older build left overridden in the backup ledger.
+        if (videoLedger.apply("framerateLimit", null,
+                o.framerateLimit()::get, o.framerateLimit()::set, Integer::valueOf)) {
+            client.getFramerateLimitTracker().setFramerateLimit(o.framerateLimit().get());
+        }
 
         if (videoLedger.changedByPlayer("renderDistance", o.renderDistance().get())) rdReduction = 0;
         int ownRd = videoLedger.original("renderDistance", o.renderDistance().get(), Integer::valueOf);

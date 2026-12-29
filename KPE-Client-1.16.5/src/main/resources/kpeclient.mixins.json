@@ -46,7 +46,8 @@
     "UnicodeFontMixin",
     "ChatScaleMixin",
     "ClientScaleCommandMixin",
-    "ClientRecordCommandMixin"
+    "ClientRecordCommandMixin",
+    "IdleFpsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
