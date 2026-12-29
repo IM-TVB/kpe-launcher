@@ -42,6 +42,7 @@ public class KpeClient implements ClientModInitializer {
 
     private static KeyMapping openMenuKey;
     private static KeyMapping zoomKey;
+    private static KeyMapping recordKey;
     private static boolean prevSmoothCamera = false;
     private static boolean zoomActive = false;
     private static double smoothZoom = 1.0;
@@ -91,6 +92,14 @@ public class KpeClient implements ClientModInitializer {
         KpeLauncherGuard.verifyOrThrow();
         KpeModernCompat.registerModernAttributes();
         KpeModernCompat.loadClientScaleConfig();
+        KpeRecorder.loadConfig(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().getParent());
+        KpeRecorder.setRectProvider(() -> {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc == null || mc.getWindow() == null) return null;
+            com.mojang.blaze3d.platform.Window w = mc.getWindow();
+            return new int[] { w.getX(), w.getY(), w.getWidth(), w.getHeight() };
+        });
+        Runtime.getRuntime().addShutdownHook(new Thread(KpeRecorder::shutdownHook, "kpe-recorder-shutdown"));
         config = KpeConfig.load();
         // Always start sprint active whenever ToggleSprint is enabled in settings
         if (config.toggleSprint) {
@@ -111,6 +120,13 @@ public class KpeClient implements ClientModInitializer {
                 "category.kpeclient"
         ));
 
+        recordKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.kpeclient.record",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_F9,
+                "category.kpeclient"
+        ));
+
         HudRenderCallback.EVENT.register(KpeHudRenderer::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -119,6 +135,19 @@ public class KpeClient implements ClientModInitializer {
             KpeCapeManager.tick(client);
             if (openMenuKey.consumeClick()) {
                 client.setScreen(new KpeSettingsScreen(client.screen));
+            }
+            if (recordKey.consumeClick()) {
+                String msg = KpeRecorder.toggle();
+                if (client.player != null) {
+                    client.player.displayClientMessage(new net.minecraft.network.chat.TextComponent(msg), false);
+                } else {
+                    System.out.println("[KPE Client] " + msg);
+                }
+            }
+            KpeRecorder.tick();
+            if (KpeRecorder.isRecording() && client.level == null) {
+                String msg = KpeRecorder.stop();
+                System.out.println("[KPE Client] " + msg);
             }
 
             boolean wantZoom = config.zoomEnabled && zoomKey != null && zoomKey.isDown() && client.screen == null;

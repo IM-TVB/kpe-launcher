@@ -120,6 +120,16 @@ public final class KpeHudRenderer {
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         if (!KpeLauncherGuard.isVerified()) return;
         Minecraft client = Minecraft.getInstance();
+        if (KpeRecorder.isRecording() && KpeRecorder.showIndicator()) {
+            String label = "REC " + KpeRecorder.formatElapsed(KpeRecorder.getElapsedMillis());
+            int w = client.font.width(label) + 26;
+            int x = client.screen != null ? 0 : client.getWindow().getWidth() - w - 8;
+            int y = 8;
+            graphics.fill(x, y, x + w, y + 18, 0xCC0D1117);
+            boolean blink = (System.currentTimeMillis() / 600L) % 2L == 0L;
+            graphics.fill(x + 6, y + 6, x + 12, y + 12, blink ? 0xFFFF3B3B : 0xFF991B1B);
+            graphics.drawString(client.font, label, x + 17, y + 5, 0xFFFFFFFF, true);
+        }
         if (client.player == null || client.options.hideGui || client.getDebugOverlay().showDebugScreen()) {
             resetMotionBlurState();
             return;

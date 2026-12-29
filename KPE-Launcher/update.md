@@ -1,5 +1,14 @@
 # KPE Launcher & KPE Client — Update Log
 
+## KPE Launcher v2.2.119 (2026-12-29)
+
+* **Built-in Video Recording for KPE Client (1.16.5 & 1.21.11):** record gameplay clips directly from the client — no OBS or external recorder setup needed.
+  * Press **F9** (or type **`/kpe-record start [fps]`**) to start/stop recording; an on-screen `REC` timer badge shows elapsed time.
+  * Saves **H.264 MP4** files to the game's `videos/` folder using ffmpeg's Windows GDI window grab (exact game client area, HUD included, mouse cursor hidden, near-zero impact on game FPS). ffmpeg is auto-detected from PATH, WinGet links or `%APPDATA%\.kpelauncher\tools\ffmpeg.exe`; a custom path can be set in `config/kpeclient-record.properties`.
+  * If ffmpeg is not installed, automatically falls back to a **pure-Java MJPEG AVI** recorder (AWT Robot, capped at 15 fps / 720p) so recording still works offline with zero dependencies.
+  * Commands: `/kpe-record start [fps]`, `/kpe-record stop`, `/kpe-record status`, `/kpe-record folder`, `/kpe-record help`. Settings (`fps`, `crf`, `maxMinutes`, `showIndicator`, `ffmpegPath`) live in `config/kpeclient-record.properties`; recording auto-stops on disconnect and at the safety duration cap (30 min default), and is finalized cleanly on exit.
+  * Bundled mod checksums updated: 1.16.5 v1.2.98, 1.21.11 v1.2.99 — existing installs auto-upgrade on next launch.
+
 ## KPE Launcher v2.2.118 (2026-12-27)
 
 * **Client-only scale recovery for KPE Client 1.16.5 (no server plugin needed):** ViaBackwards explicitly drops the `minecraft:scale` attribute during 1.21 → 1.20.5 and 1.20.5 → 1.20.3 translation, so arbitrary server-set scale can never arrive in a 1.16.5 attribute packet. This release adds the best client-only paths available:

@@ -1,5 +1,5 @@
 @echo off
-REM KPE Launcher 2.2.118 — 64-bit build (size-optimized runtime & installer).
+REM KPE Launcher 2.2.119 — 64-bit build (size-optimized runtime & installer).
 REM Automatically detects 64-bit JDK 17+, Maven (or downloads portable Maven), and Inno Setup 6 or 7.
 setlocal
 set "NoDefaultCurrentDirectoryInExePath=1"
@@ -197,8 +197,8 @@ goto :fail
 :run_iscc
 echo [4/4] Compiling and signing installer with Inno Setup: "%ISCC%"
 "%ISCC%" KPEClubLauncher.iss || goto :fail
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\sign-installer.ps1" -InstallerExe "%~dp0Output\KPE-Launcher-Setup-2.2.118-x64.exe" || goto :fail
-echo Done! Signed installer created at Output\KPE-Launcher-Setup-2.2.118-x64.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\sign-installer.ps1" -InstallerExe "%~dp0Output\KPE-Launcher-Setup-2.2.119-x64.exe" || goto :fail
+echo Done! Signed installer created at Output\KPE-Launcher-Setup-2.2.119-x64.exe
 exit /b 0
 :fail
 echo BUILD FAILED

@@ -37,7 +37,8 @@
     "NoEffectsMixin",
     "SkyCullMixin",
     "FarFogMixin",
-    "SoundCullMixin"
+    "SoundCullMixin",
+    "ClientRecordCommandMixin"
   ],
   "injectors": {
     "defaultRequire": 1

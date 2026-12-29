@@ -45,7 +45,8 @@
     "ScalePluginMessageMixin",
     "UnicodeFontMixin",
     "ChatScaleMixin",
-    "ClientScaleCommandMixin"
+    "ClientScaleCommandMixin",
+    "ClientRecordCommandMixin"
   ],
   "injectors": {
     "defaultRequire": 1

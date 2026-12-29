@@ -126,6 +126,16 @@ public final class KpeHudRenderer {
             lastFpsTime = now;
         }
         Minecraft client = Minecraft.getInstance();
+        if (KpeRecorder.isRecording() && KpeRecorder.showIndicator()) {
+            String label = "REC " + KpeRecorder.formatElapsed(KpeRecorder.getElapsedMillis());
+            int w = client.font.width(label) + 26;
+            int x = client.screen != null ? 0 : client.getWindow().getWidth() - w - 8;
+            int y = 8;
+            GuiComponent.fill(matrices, x, y, x + w, y + 18, 0xCC0D1117);
+            boolean blink = (System.currentTimeMillis() / 600L) % 2L == 0L;
+            GuiComponent.fill(matrices, x + 6, y + 6, x + 12, y + 12, blink ? 0xFFFF3B3B : 0xFF991B1B);
+            client.font.drawShadow(matrices, label, x + 17, y + 5, 0xFFFFFFFF);
+        }
         if (client.player == null || client.options.hideGui || client.options.renderDebug) return;
         if (client.screen instanceof KpeHudEditScreen) return;
         renderAt(matrices, client, KpeClient.config, false);
